@@ -96,14 +96,8 @@ const PlatformSpecificTesting = () => {
   // For iOS, I rely on these alternatives
   return (
     <>
-      <RemoteSimulatorTesting
-        onLogCapture={saveTestResults}
-        simulatorType="iPhone 14 Pro"
-      />
-      <TeamSharedTestingSlot
-        requestAccess={needsIOSVerification}
-        timeSlot="16:00-17:00 CET"
-      />
+      <RemoteSimulatorTesting onLogCapture={saveTestResults} simulatorType="iPhone 14 Pro" />
+      <TeamSharedTestingSlot requestAccess={needsIOSVerification} timeSlot="16:00-17:00 CET" />
     </>
   );
 };
@@ -201,10 +195,7 @@ const RobotController = () => {
         maximumValue={100}
         step={1}
       />
-      <TouchableOpacity
-        style={styles.emergencyButton}
-        onPress={() => RobotBridge.emergencyStop()}
-      >
+      <TouchableOpacity style={styles.emergencyButton} onPress={() => RobotBridge.emergencyStop()}>
         <Text style={styles.buttonText}>EMERGENCY STOP</Text>
       </TouchableOpacity>
     </SafeAreaView>

@@ -1,10 +1,10 @@
 ---
-title: 'Zig Defer Cleanup'
+title: "Zig Defer Cleanup"
 published: 2025-12-14
 draft: false
-description: 'Managing resources safely and easily with the defer keyword.'
-series: 'Zig Features'
-tags: ['zig']
+description: "Managing resources safely and easily with the defer keyword."
+series: "Zig Features"
+tags: ["zig"]
 ---
 
 Resource management is hard in C. You have to remember to free memory, close files, and release locks. If you return early from a function, it's easy to forget a cleanup step. Zig solves this with `defer`.

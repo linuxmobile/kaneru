@@ -1,10 +1,10 @@
 ---
-title: 'Zig C Interop Made Easy'
+title: "Zig C Interop Made Easy"
 published: 2025-12-20
 draft: false
-description: 'How to use C libraries directly in your Zig code.'
-series: 'Zig Features'
-tags: ['zig']
+description: "How to use C libraries directly in your Zig code."
+series: "Zig Features"
+tags: ["zig"]
 ---
 
 One of Zig's strongest features is its seamless interoperability with C. You don't need to write bindings or wrappers manually; Zig can understand C header files directly.

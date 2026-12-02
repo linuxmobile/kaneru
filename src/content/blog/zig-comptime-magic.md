@@ -1,10 +1,10 @@
 ---
-title: 'Zig Comptime Magic'
+title: "Zig Comptime Magic"
 published: 2025-12-08
 draft: false
-description: 'Understanding compile-time code execution in Zig.'
-series: 'Zig Features'
-tags: ['zig']
+description: "Understanding compile-time code execution in Zig."
+series: "Zig Features"
+tags: ["zig"]
 ---
 
 Zig doesn't have a traditional macro system or complex template syntax like C++. Instead, it allows you to run Zig code during compilation. This feature is called `comptime`.

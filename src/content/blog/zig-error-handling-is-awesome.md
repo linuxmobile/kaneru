@@ -1,10 +1,10 @@
 ---
-title: 'Zig Error Handling is Awesome'
+title: "Zig Error Handling is Awesome"
 published: 2025-12-02
 draft: false
-description: 'Why Zig error handling is safer and cleaner than exceptions.'
-series: 'Zig Features'
-tags: ['zig']
+description: "Why Zig error handling is safer and cleaner than exceptions."
+series: "Zig Features"
+tags: ["zig"]
 ---
 
 One of the first things you'll notice coming to Zig is that there are no exceptions. Instead, Zig treats errors as values, but with some syntactic sugar that makes handling them feel incredibly natural.
@@ -37,7 +37,7 @@ The real magic happens with `try`. It allows you to propagate errors up the stac
 ```zig title="try_usage.zig" {3}
 fn loadConfig() !void {
     // If openFile fails, the error is returned immediately
-    try openFile("config.json"); 
+    try openFile("config.json");
 }
 ```
 

@@ -1,49 +1,54 @@
-@import 'tailwindcss';
-@import 'katex/dist/katex.css';
+@import "tailwindcss";
+@import "katex/dist/katex.css";
 
 @custom-variant dark (&:where([data-theme*=dark], [data-theme*=dark] *));
 
 @font-face {
-  font-family: 'Geist Mono Variable';
+  font-family: "Geist Mono Variable";
   font-style: normal;
   font-display: swap;
   font-weight: 100 800;
   src: url(@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2)
-    format('woff2-variations');
+    format("woff2-variations");
   unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
-    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: 'GT Pressura Mono';
+  font-family: "GT Pressura Mono";
   font-style: normal;
   font-display: swap;
   font-weight: 100 800;
-  src: url(/fonts/GT-Pressura-Mono.woff2)
-    format('woff2-variations');
+  src: url(/fonts/GT-Pressura-Mono.woff2) format("woff2-variations");
   unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
-    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: 'Fusion Pixel 10px Monospaced JP';
+  font-family: "Fusion Pixel 10px Monospaced JP";
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(@fontsource/fusion-pixel-10px-monospaced-jp/files/fusion-pixel-10px-monospaced-jp-latin-400-normal.woff2) format('woff2'), url(@fontsource/fusion-pixel-10px-monospaced-jp/files/fusion-pixel-10px-monospaced-jp-latin-400-normal.woff) format('woff');
+  src:
+    url(@fontsource/fusion-pixel-10px-monospaced-jp/files/fusion-pixel-10px-monospaced-jp-latin-400-normal.woff2)
+      format("woff2"),
+    url(@fontsource/fusion-pixel-10px-monospaced-jp/files/fusion-pixel-10px-monospaced-jp-latin-400-normal.woff)
+      format("woff");
 }
 
 @font-face {
-  font-family: 'Dela Gothic One';
+  font-family: "Dela Gothic One";
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(@fontsource/dela-gothic-one/files/dela-gothic-one-japanese-400-normal.woff2) format('woff2'), url(@fontsource/dela-gothic-one/files/dela-gothic-one-japanese-400-normal.woff) format('woff');
+  src:
+    url(@fontsource/dela-gothic-one/files/dela-gothic-one-japanese-400-normal.woff2) format("woff2"),
+    url(@fontsource/dela-gothic-one/files/dela-gothic-one-japanese-400-normal.woff) format("woff");
 }
 
-  @font-face {
+@font-face {
   font-family: "Schabo";
   src: url("/fonts/schabo.woff2") format("woff2");
   font-weight: normal;
@@ -337,8 +342,8 @@ article img {
   button {
     @apply p-1 font-semibold bg-[#374151] text-background dark:bg-foreground;
     a {
-    @apply text-background font-mono;
-  }
+      @apply text-background font-mono;
+    }
   }
 
   a {
@@ -376,7 +381,7 @@ article img {
   }
 
   ul li {
-    list-style-type: '-';
+    list-style-type: "-";
   }
 
   ol li {
@@ -384,7 +389,7 @@ article img {
   }
 
   hr {
-    @apply h-0.5 my-16 bg-separator border-none
+    @apply h-0.5 my-16 bg-separator border-none;
   }
 
   blockquote,
@@ -443,7 +448,7 @@ article img {
         /* Add pointy part of speech bubble to the bottom left corner */
         &:after {
           @apply hidden sm:block absolute top-8 -left-3 rotate-90 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-foreground/6;
-          content: '';
+          content: "";
         }
       }
     }
@@ -453,7 +458,7 @@ article img {
 
       &:before {
         @apply size-4 bg-blue -left-6 top-1.5 absolute;
-        content: '';
+        content: "";
         mask-size: contain;
         mask-position: center;
         mask-repeat: no-repeat;
@@ -464,7 +469,7 @@ article img {
       @apply mt-0;
     }
 
-    &[data-admonition-type='note'] {
+    &[data-admonition-type="note"] {
       @apply bg-note/7;
 
       p.admonition-title {
@@ -477,7 +482,7 @@ article img {
       }
     }
 
-    &[data-admonition-type='tip'] {
+    &[data-admonition-type="tip"] {
       @apply bg-tip/7;
 
       p.admonition-title {
@@ -490,7 +495,7 @@ article img {
       }
     }
 
-    &[data-admonition-type='important'] {
+    &[data-admonition-type="important"] {
       @apply bg-important/7;
 
       p.admonition-title {
@@ -503,7 +508,7 @@ article img {
       }
     }
 
-    &[data-admonition-type='caution'] {
+    &[data-admonition-type="caution"] {
       @apply bg-caution/7;
 
       p.admonition-title {
@@ -516,7 +521,7 @@ article img {
       }
     }
 
-    &[data-admonition-type='warning'] {
+    &[data-admonition-type="warning"] {
       @apply bg-warning/7;
 
       p.admonition-title {
@@ -605,7 +610,7 @@ article img {
   }
 
   fieldset {
-    @apply inline-block border-2 border-accent/80 p-2.5
+    @apply inline-block border-2 border-accent/80 p-2.5;
   }
 
   fieldset *:first-child {
@@ -631,14 +636,14 @@ article img {
   input,
   textarea,
   select {
-    @apply bg-transparent text-foreground border-1 border-foreground p-2.5
+    @apply bg-transparent text-foreground border-1 border-foreground p-2.5;
   }
 
-  input[type='checkbox'] {
+  input[type="checkbox"] {
     @apply w-auto;
   }
 
-  input[type='submit'] {
+  input[type="submit"] {
     @apply border-accent cursor-pointer;
   }
 

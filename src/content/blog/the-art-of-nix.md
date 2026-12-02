@@ -1,6 +1,6 @@
 ---
-title: 'NixOS: A Developer-First Linux System'
-description: 'How Nix and NixOS could change the future of Linux. All the benefits for a developer and much more.'
+title: "NixOS: A Developer-First Linux System"
+description: "How Nix and NixOS could change the future of Linux. All the benefits for a developer and much more."
 draft: false
 tags: [Linux]
 published: 2024-01-26

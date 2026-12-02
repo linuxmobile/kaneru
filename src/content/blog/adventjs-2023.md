@@ -1,6 +1,6 @@
 ---
-title: 'Solutions for AdventJS 2023 by @Midudev'
-description: 'I explain how to apply JavaScript logic to solve Katas. Solving AdventJS 2023.'
+title: "Solutions for AdventJS 2023 by @Midudev"
+description: "I explain how to apply JavaScript logic to solve Katas. Solving AdventJS 2023."
 tags: [Javascript]
 draft: false
 published: 2023-12-13
@@ -25,20 +25,20 @@ Find the first identification number that has been repeated, **where the second 
 In other words, if there is more than one repeated number, you must return the number whose second occurrence appears first in the list. If there are no repeated numbers, return -1.
 
 ```javascript
-const giftIds = [2, 1, 3, 5, 3, 2]
-const firstRepeatedId = findFirstRepeated(giftIds)
-console.log(firstRepeatedId) // 3
+const giftIds = [2, 1, 3, 5, 3, 2];
+const firstRepeatedId = findFirstRepeated(giftIds);
+console.log(firstRepeatedId); // 3
 // Although both 2 and 3 are repeated
 // 3 appears second first
 
-const giftIds2 = [1, 2, 3, 4]
-const firstRepeatedId2 = findFirstRepeated(giftIds2)
-console.log(firstRepeatedId2) // -1
+const giftIds2 = [1, 2, 3, 4];
+const firstRepeatedId2 = findFirstRepeated(giftIds2);
+console.log(firstRepeatedId2); // -1
 // It's -1 since no number is repeated
 
-const giftIds3 = [5, 1, 5, 1]
-const firstRepeatedId3 = findFirstRepeated(giftIds3)
-console.log(firstRepeatedId3) // 5
+const giftIds3 = [5, 1, 5, 1];
+const firstRepeatedId3 = findFirstRepeated(giftIds3);
+console.log(firstRepeatedId3); // 5
 ```
 
 **Note!** The elves say this is a Google technical interview question.
@@ -48,7 +48,7 @@ console.log(firstRepeatedId3) // 5
 ```javascript
 // 360 pts
 function findFirstRepeated(gifts) {
-  return gifts.find((gift, index) => gifts.indexOf(gift) !== index) ?? -1
+  return gifts.find((gift, index) => gifts.indexOf(gift) !== index) ?? -1;
 }
 ```
 
@@ -71,7 +71,7 @@ _Now, why did I do it this way and what alternatives are there?_
 Defining something like this inside the function:
 
 ```javascript
-const set = new Set(gifts)
+const set = new Set(gifts);
 ```
 
 In the end, there are several ways to tackle this problem, but it ultimately depends on how big the "party" is and how much efficiency matters to you. I hope the function is clearer now!
@@ -87,31 +87,31 @@ The gifts are strings and the materials are characters. Your task is to write a 
 A gift can be made if we have all the necessary materials to make it.
 
 ```javascript
-const gifts = ['tren', 'oso', 'pelota']
-const materials = 'tronesa'
+const gifts = ["tren", "oso", "pelota"];
+const materials = "tronesa";
 
-manufacture(gifts, materials) // ["tren", "oso"]
+manufacture(gifts, materials); // ["tren", "oso"]
 // 'tren' YES because its letters are in 'tronesa'
 // 'oso' YES because its letters are in 'tronesa'
 // 'pelota' NO because its letters are NOT in 'tronesa'
 
-const gifts = ['juego', 'puzzle']
-const materials = 'jlepuz'
+const gifts = ["juego", "puzzle"];
+const materials = "jlepuz";
 
-manufacture(gifts, materials) // ["puzzle"]
+manufacture(gifts, materials); // ["puzzle"]
 
-const gifts = ['libro', 'ps5']
-const materials = 'psli'
+const gifts = ["libro", "ps5"];
+const materials = "psli";
 
-manufacture(gifts, materials) // []
+manufacture(gifts, materials); // []
 ```
 
 ### Solution:
 
 ```javascript
 function manufacture(gifts, materials) {
-  const regex = new RegExp(`^[${materials}]+${'$'}`)
-  return gifts.filter(regex.test.bind(regex))
+  const regex = new RegExp(`^[${materials}]+${"$"}`);
+  return gifts.filter(regex.test.bind(regex));
 }
 ```
 
@@ -123,9 +123,7 @@ An alternative without `RegEx` could be using methods like `startsWith` or `inde
 
 ```javascript
 function manufacture(gifts, materials) {
-  return gifts.filter((gift) =>
-    materials.split('').every((material) => gift.includes(material)),
-  )
+  return gifts.filter((gift) => materials.split("").every((material) => gift.includes(material)));
 }
 ```
 
@@ -142,17 +140,17 @@ You have the original sequence of steps in the original manufacturing and the mo
 Your task is to **write a function that identifies and returns the first extra step that was added or removed in the manufacturing chain**. If there is no difference between the sequences, return an empty string.
 
 ```javascript
-const original = 'abcd'
-const modified = 'abcde'
-findNaughtyStep(original, modified) // 'e'
+const original = "abcd";
+const modified = "abcde";
+findNaughtyStep(original, modified); // 'e'
 
-const original = 'stepfor'
-const modified = 'stepor'
-findNaughtyStep(original, modified) // 'f'
+const original = "stepfor";
+const modified = "stepor";
+findNaughtyStep(original, modified); // 'f'
 
-const original = 'abcde'
-const modified = 'abcde'
-findNaughtyStep(original, modified) // ''
+const original = "abcde";
+const modified = "abcde";
+findNaughtyStep(original, modified); // ''
 ```
 
 Keep in mind:
@@ -165,8 +163,8 @@ Keep in mind:
 
 ```javascript
 function findNaughtyStep(original, modified) {
-  const [lessWords, mostWords] = [original, modified].sort((a, b) => a.length - b.length)
-  return [...mostWords].find((x, i) => lessWords[i] != x) ?? ''
+  const [lessWords, mostWords] = [original, modified].sort((a, b) => a.length - b.length);
+  return [...mostWords].find((x, i) => lessWords[i] != x) ?? "";
 }
 ```
 
@@ -207,16 +205,16 @@ Notes:
 
 ```javascript
 function decode(message) {
-  while (message.includes('(')) {
-    const startIndex = message.lastIndexOf('(')
-    const endIndex = message.indexOf(')', startIndex)
+  while (message.includes("(")) {
+    const startIndex = message.lastIndexOf("(");
+    const endIndex = message.indexOf(")", startIndex);
 
-    const start = message.slice(0, startIndex)
-    const middle = [...message.slice(startIndex + 1, endIndex)].reverse()
-    const end = message.slice(endIndex + 1, message.length)
-    message = start + middle.join('') + end
+    const start = message.slice(0, startIndex);
+    const middle = [...message.slice(startIndex + 1, endIndex)].reverse();
+    const end = message.slice(endIndex + 1, message.length);
+    message = start + middle.join("") + end;
   }
-  return message
+  return message;
 }
 ```
 
@@ -276,26 +274,26 @@ _The elves were inspired by this Code Wars challenge._
 
 ```javascript
 function cyberReindeer(road, time) {
-  let s = 0
-  const result = [road]
-  road = road.replace('S', '.')
+  let s = 0;
+  const result = [road];
+  road = road.replace("S", ".");
 
   const roadString = {
-    5: road.replaceAll('|', '*'),
-  }
+    5: road.replaceAll("|", "*"),
+  };
 
   const roadDelay = {
-    '.': 1,
-    '*': 1,
-    '|': 0,
-  }
+    ".": 1,
+    "*": 1,
+    "|": 0,
+  };
 
   for (let i = 1; i < time; i++) {
-    road = roadString[i] ?? road
-    s += roadDelay[road[s + 1]]
-    result.push(`${road.substring(0, s)}S${road.substring(s + 1)}`)
+    road = roadString[i] ?? road;
+    s += roadDelay[road[s + 1]];
+    result.push(`${road.substring(0, s)}S${road.substring(s + 1)}`);
   }
-  return result
+  return result;
 }
 ```
 

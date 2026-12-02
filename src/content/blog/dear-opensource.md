@@ -1,6 +1,6 @@
 ---
-title: 'Dear Open Source Projects'
-description: 'A heartfelt look at why contributing to open source can be challenging, exploring how toxic behavior and harsh criticism can discourage even the most passionate developers from participating in the community'
+title: "Dear Open Source Projects"
+description: "A heartfelt look at why contributing to open source can be challenging, exploring how toxic behavior and harsh criticism can discourage even the most passionate developers from participating in the community"
 tags: [Linux]
 draft: false
 published: 2025-02-06

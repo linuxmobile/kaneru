@@ -1,6 +1,6 @@
 ---
-title: 'NixOS Installation & Configuration Guide'
-description: 'Installing NixOS, Home-Manager, Flakes. And how to understand a reproducible configuration'
+title: "NixOS Installation & Configuration Guide"
+description: "Installing NixOS, Home-Manager, Flakes. And how to understand a reproducible configuration"
 draft: false
 tags: [Linux]
 published: 2024-01-26

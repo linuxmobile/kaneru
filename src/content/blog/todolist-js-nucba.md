@@ -1,6 +1,6 @@
 ---
-title: 'Domina JavaScript con este Todolist'
-description: 'Descubre cómo crear un Todolist con JavaScript y HTML. Una guía práctica con consejos útiles para principiantes.'
+title: "Domina JavaScript con este Todolist"
+description: "Descubre cómo crear un Todolist con JavaScript y HTML. Una guía práctica con consejos útiles para principiantes."
 tags: [Javascript]
 published: 2022-10-19
 ---
@@ -38,10 +38,10 @@ cambiar.)
 ```js
 // Seleccionamos los elementos del DOM
 // y lo añadimos a una variable.
-const input = document.querySelector('.input-text')
-const addForm = document.querySelector('.add-form')
-const tasksList = document.querySelector('.tasks-list')
-const deleteBtn = document.querySelector('.deleteAll-btn')
+const input = document.querySelector(".input-text");
+const addForm = document.querySelector(".add-form");
+const tasksList = document.querySelector(".tasks-list");
+const deleteBtn = document.querySelector(".deleteAll-btn");
 ```
 
 🔅 Una vez creadas las variables, utilizamos **JSON.parse ** para tomar los
@@ -50,13 +50,13 @@ elementos de la lista.
 ```js
 // Del LocalStorage obtenemos las listas,
 // y si no hay nada creamos un array vacío.
-let tasks = JSON.parse(localStorage.getItem('tasks')) || []
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
 
 // Creamos una funcionan para "crear" los elementos en el LS.
 // Utilizamos stringify para convertirlo a 'strings'.
 const saveLocalStorage = (tasksList) => {
-  localStorage.setItem('tasks', JSON.stringify(tasksList))
-}
+  localStorage.setItem("tasks", JSON.stringify(tasksList));
+};
 ```
 
 🔅 Creamos la función **'createTask'** donde vamos a poder agregar las tareas
@@ -78,8 +78,8 @@ renderizar la lista como HTML en el DOM.
 // .map recorre y devuelve un nuevo <li></li> en cada caso.
 // .join, utilizamos join para evitar la "coma" entre cada elemento del array.
 const renderTasksList = (todoList) => {
-  tasksList.innerHTML = todoList.map((task) => createTask(task)).join('')
-}
+  tasksList.innerHTML = todoList.map((task) => createTask(task)).join("");
+};
 ```
 
 🔅 Creamos una función para que el botón para borrar las listas aparezca o
@@ -90,11 +90,11 @@ desaparezca dependiendo de si hay contenido o no, utilizando **lenght **.
 // oculta el botón, utilizando la clase hidden.
 const hideDeleteAll = (tasksList) => {
   if (!tasksList.length) {
-    deleteBtn.classList.add('hidden')
-    return /*Para que no se siga ejecutando*/
+    deleteBtn.classList.add("hidden");
+    return; /*Para que no se siga ejecutando*/
   }
-  deleteBtn.classList.remove('hidden')
-}
+  deleteBtn.classList.remove("hidden");
+};
 ```
 
 🔅 La función addTask:
@@ -115,22 +115,22 @@ const hideDeleteAll = (tasksList) => {
 
 ```js
 const addTask = (e) => {
-  e.preventDefault()
-  const taskName = input.value.trim().replace(/\s+/g, ' ')
+  e.preventDefault();
+  const taskName = input.value.trim().replace(/\s+/g, " ");
   if (!taskName.length) {
-    alert('Por favor, ingrese una tarea')
-    return /*Para que no se siga ejecutando*/
+    alert("Por favor, ingrese una tarea");
+    return; /*Para que no se siga ejecutando*/
   } else if (tasks.some((task) => task.name.toLowerCase() === taskName.toLowerCase())) {
-    alert('Ya existe una tarea con ese nombre')
-    return /*Para que no se siga ejecutando*/
+    alert("Ya existe una tarea con ese nombre");
+    return; /*Para que no se siga ejecutando*/
   }
 
-  tasks = [...tasks, { name: taskName }]
-  input.value = ''
-  renderTasksList(tasks)
-  saveLocalStorage(tasks)
-  hideDeleteAll(tasks)
-}
+  tasks = [...tasks, { name: taskName }];
+  input.value = "";
+  renderTasksList(tasks);
+  saveLocalStorage(tasks);
+  hideDeleteAll(tasks);
+};
 ```
 
 🔅 Creamos una función que borra las tareas utilizando **filter **.
@@ -143,13 +143,13 @@ const addTask = (e) => {
 // el array "tasks" usamos filter para borrar
 // el que tenga un id distinto.
 const removeTask = (e) => {
-  if (!e.target.classList.contains('delete-btn')) return
-  const filterName = e.target.dataset.name
-  tasks = tasks.filter((task) => task.name !== filterName)
-  renderTasksList(tasks)
-  saveLocalStorage(tasks)
-  hideDeleteAll(tasks)
-}
+  if (!e.target.classList.contains("delete-btn")) return;
+  const filterName = e.target.dataset.name;
+  tasks = tasks.filter((task) => task.name !== filterName);
+  renderTasksList(tasks);
+  saveLocalStorage(tasks);
+  hideDeleteAll(tasks);
+};
 ```
 
 🔅 Configuramos el botón de "borrar tareas".
@@ -157,26 +157,26 @@ const removeTask = (e) => {
 ```js
 // La función removeAll. Vacía el array de tareas.
 const removeAll = () => {
-  tasks = []
-  renderTasksList(tasks)
-  saveLocalStorage(tasks)
-  hideDeleteAll(tasks)
-}
+  tasks = [];
+  renderTasksList(tasks);
+  saveLocalStorage(tasks);
+  hideDeleteAll(tasks);
+};
 ```
 
 🔅 Con la función **init** organizamos todas las tareas en un solo lugar.
 
 ```js
 const init = () => {
-  renderTasksList(tasks)
-  addForm.addEventListener('submit', addTask)
-  tasksList.addEventListener('click', removeTask)
-  deleteBtn.addEventListener('click', removeAll)
-  hideDeleteAll(tasks)
-}
+  renderTasksList(tasks);
+  addForm.addEventListener("submit", addTask);
+  tasksList.addEventListener("click", removeTask);
+  deleteBtn.addEventListener("click", removeAll);
+  hideDeleteAll(tasks);
+};
 
 // Ejecutamos init.
-init()
+init();
 ```
 
 ## Conclusión y tips
