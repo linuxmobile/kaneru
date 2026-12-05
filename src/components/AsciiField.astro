@@ -50,7 +50,7 @@
 
     const draw = () => {
       context.clearRect(0, 0, width, height);
-      context.font = `500 13px "GT Pressura Mono", "Geist Mono", monospace`;
+      context.font = `500 ${Math.max(11, Math.round(cell * 0.55))}px "GT Pressura Mono", "Geist Mono", monospace`;
       context.textBaseline = 'top';
 
       const [r, g, b] = accent;
@@ -69,9 +69,18 @@
           const glyph = RAMP[Math.min(RAMP.length - 1, Math.floor(brightness * RAMP.length))];
           if (!glyph.trim()) continue;
 
+          const x = col * cell;
+          const y = row * cell;
+
+          if (brightness > 0.62) {
+            const tileAlpha = (brightness - 0.62) * 0.5;
+            context.fillStyle = `rgba(${r}, ${g}, ${b}, ${tileAlpha.toFixed(3)})`;
+            context.fillRect(x, y, cell - 2, cell - 2);
+          }
+
           const alpha = (0.05 + brightness * 0.3) * (0.65 + noise * 0.55);
           context.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-          context.fillText(glyph, col * cell + 2, row * cell);
+          context.fillText(glyph, x + 2, y);
         }
       }
     };
