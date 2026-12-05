@@ -281,7 +281,7 @@ article img {
   @apply text-base/7;
 
   code:not(.expressive-code code) {
-    @apply text-sm text-foreground/90 bg-foreground/5 px-2 py-1 whitespace-nowrap;
+    @apply whitespace-nowrap bg-accent/10 px-1.5 py-px font-mono text-[0.85em] text-accent;
   }
 
   & > *:not(div.expressive-code, img, figure, video, hr, blockquote, aside),
@@ -456,13 +456,12 @@ article img {
   }
 
   b,
-  strong,
-  th,
-  button {
-    @apply p-1 font-semibold bg-[#374151] text-background dark:bg-foreground;
-    a {
-      @apply text-background font-mono;
-    }
+  strong {
+    @apply font-semibold text-foreground;
+  }
+
+  th {
+    @apply border-b border-line bg-panel/70 p-1 font-semibold text-foreground;
   }
 
   a {
@@ -479,7 +478,7 @@ article img {
   }
 
   button {
-    @apply font-bold text-center text-accent py-1 px-4.5 border border-accent cursor-pointer hover:bg-accent/15 transition-colors;
+    @apply cursor-pointer border border-line bg-panel/50 py-1 px-4.5 text-center font-bold text-accent transition-colors hover:border-accent/60 hover:bg-accent/10;
   }
 
   figure:not(.expressive-code figure) {
