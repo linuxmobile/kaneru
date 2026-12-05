@@ -4,7 +4,6 @@ import crypto from "node:crypto";
 import Footer from "~/components/Footer.astro";
 import Header from "~/components/Header.astro";
 import LightDarkAutoThemeLoader from "~/components/LightDarkAutoThemeLoader.astro";
-import Noise from "~/components/Noise.astro";
 import SelectThemeLoader from "~/components/SelectThemeLoader.astro";
 import siteConfig from "~/site.config";
 import { pick, resolveThemeColorStyles } from "~/utils";
@@ -176,7 +175,6 @@ const generatedCss: string = cssLines.join("\n");
     {themeMode === 'select' && <SelectThemeLoader />}
   </head>
   <body class="w-full h-full m-0 bg-background text-foreground">
-    <Noise />
     <div class="flex flex-col max-w-4xl min-h-screen border-1 border-accent m-auto">
       <Header />
       <main class="flex flex-col p-3 sm:py-5 sm:px-6 md:py-10">
