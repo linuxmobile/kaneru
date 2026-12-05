@@ -224,6 +224,13 @@ html.has-motion [data-reveal].is-revealed {
   transform: none;
 }
 
+@media print {
+  html.has-motion [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

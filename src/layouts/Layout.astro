@@ -177,7 +177,8 @@ const generatedCss: string = cssLines.join("\n");
     <script is:inline>
       document.documentElement.classList.add('has-motion')
       window.setTimeout(function () {
-        document.querySelectorAll('[data-reveal]:not(.is-revealed)').forEach(function (el) {
+        if (window.__revealBooted) return
+        document.querySelectorAll('[data-reveal]').forEach(function (el) {
           el.classList.add('is-revealed')
         })
       }, 2500)
@@ -196,33 +197,42 @@ const generatedCss: string = cssLines.join("\n");
     </div>
 
     <script>
-      const initReveal = () => {
-        const items = document.querySelectorAll('[data-reveal]:not(.is-revealed)')
-        if (items.length === 0) return
+      const revealNow = () => {
+        const limit = window.innerHeight * 0.94
+        let delay = 0
+        document.querySelectorAll('[data-reveal]:not(.is-revealed)').forEach((node) => {
+          const el = node as HTMLElement
+          if (el.getBoundingClientRect().top >= limit) return
+          el.style.setProperty('--reveal-delay', `${Math.min(delay, 240)}ms`)
+          delay += 60
+          el.classList.add('is-revealed')
+        })
+      }
 
+      const initReveal = () => {
+        ;(window as any).__revealBooted = true
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          items.forEach((item) => item.classList.add('is-revealed'))
+          document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-revealed'))
           return
         }
-
         document.documentElement.classList.add('has-motion')
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry, index) => {
-              if (!entry.isIntersecting) return
-              const target = entry.target as HTMLElement
-              target.style.setProperty('--reveal-delay', `${Math.min(index * 60, 240)}ms`)
-              target.classList.add('is-revealed')
-              observer.unobserve(target)
-            })
-          },
-          { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
-        )
-        items.forEach((item) => observer.observe(item))
+        revealNow()
       }
 
       initReveal()
       document.addEventListener('astro:page-load', initReveal)
+
+      let revealTick = false
+      const onRevealScroll = () => {
+        if (revealTick) return
+        revealTick = true
+        requestAnimationFrame(() => {
+          revealTick = false
+          if (document.documentElement.classList.contains('has-motion')) revealNow()
+        })
+      }
+      window.addEventListener('scroll', onRevealScroll, { passive: true })
+      window.addEventListener('resize', onRevealScroll)
     </script>
   </body>
 </html>

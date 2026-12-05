@@ -44,7 +44,12 @@ const formattedArticleNumber = String(articleNumber).padStart(2, "0");
     </div>
     <div class="min-w-0 flex-1">
       <div class="flex items-baseline gap-3">
-        <h1 class="min-w-0 text-lg font-medium leading-snug text-accent">
+        <h1
+          class:list={[
+            'min-w-0 font-medium leading-snug text-accent',
+            samePage ? 'text-xl sm:text-2xl' : 'text-lg',
+          ]}
+        >
           {
             samePage ? (
               <span>{post.data.title}</span>
