@@ -281,7 +281,7 @@ article img {
   @apply text-base/7;
 
   code:not(.expressive-code code) {
-    @apply whitespace-nowrap bg-accent/10 px-1.5 py-px font-mono text-[0.85em] text-accent;
+    @apply whitespace-nowrap bg-foreground/10 px-1.5 py-px font-mono text-sm text-foreground/90;
   }
 
   & > *:not(div.expressive-code, img, figure, video, hr, blockquote, aside),
@@ -457,7 +457,9 @@ article img {
 
   b,
   strong {
-    @apply font-semibold text-foreground;
+    @apply bg-foreground px-1 py-0 font-semibold text-background;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   th {
