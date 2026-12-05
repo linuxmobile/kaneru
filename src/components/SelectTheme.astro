@@ -14,34 +14,37 @@ function kebabToTitleCase(str: string): string {
 
 <select-theme class="ms-auto" id="search">
   <button
-    class="hover:text-accent flex cursor-pointer items-center justify-center rounded-md"
+    class="flex cursor-pointer items-center justify-center text-accent/70 transition-colors hover:text-accent"
     aria-keyshortcuts="Control+K Meta+K"
     data-open-modal
     disabled
   >
-    <IconPalette class="size-6 text-accent" />
+    <IconPalette class="size-5" />
     <span class="sr-only">Select Theme</span>
   </button>
   <dialog
     aria-label="select-theme"
-    class="text-foreground! bg-background max-h-5/6 max-w-5/6 border-double! border-4 border-accent/30 shadow-sm backdrop:backdrop-blur-sm open:flex mx-auto mt-16 mb-auto rounded-xl"
+    class="text-foreground! bg-background/95 max-h-5/6 max-w-5/6 border border-line shadow-lg backdrop:backdrop-blur-sm open:flex mx-auto mt-16 mb-auto"
   >
     <div class="dialog-frame flex grow flex-col gap-4 px-10 py-1 max-w-full">
       <button
         aria-roledescription="close"
-        class="cursor-pointer fixed top-2 right-2 rounded-full"
+        class="fixed top-2 right-2 cursor-pointer text-accent/50 transition-colors hover:text-accent"
         data-close-modal
       >
-        <IconCircleX class="size-6 text-accent/50" />
+        <IconCircleX class="size-6" />
       </button>
       <ul
         id="theme-change-list"
-        class="flex flex-col bg-background text-accent m-0 p-2 rounded-xl"
+        class="m-0 flex flex-col gap-1 bg-background p-2 font-mono text-xs uppercase tracking-[0.16em] text-accent"
       >
         {
           siteConfig.themes.include.map((theme) => (
             <li>
-              <button class="w-full rounded-lg py-1 px-2" data-theme={theme}>
+              <button
+                class="w-full border border-transparent px-2 py-1 text-left transition-colors hover:border-line hover:bg-accent/5"
+                data-theme={theme}
+              >
                 {kebabToTitleCase(theme)}
               </button>
             </li>
