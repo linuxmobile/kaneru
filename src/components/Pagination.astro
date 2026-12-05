@@ -18,9 +18,9 @@ const { prevLink, prevText, nextLink, nextText } = Astro.props;
       <a
         href={prevLink}
         aria-label="Previous Page"
-        class="button group w-full flex-row items-center justify-center !pr-3.5 sm:w-min"
+        class="button group/pager w-full flex-row items-center justify-center !pr-3.5 sm:w-min"
       >
-        <IconChevronsLeft class="mr-2 size-4 -translate-x-0 transition-transform group-hover:-translate-x-0.5" />
+        <IconChevronsLeft class="mr-2 size-4 -translate-x-0 transition-transform group-hover/pager:-translate-x-0.5" />
         {prevText || 'Previous'}
       </a>
     )
@@ -31,12 +31,12 @@ const { prevLink, prevText, nextLink, nextText } = Astro.props;
         href={nextLink}
         aria-label="Next Page"
         class:list={[
-          'button group w-full flex-row items-center justify-center !pl-3.5 sm:w-min',
+          'button group/pager w-full flex-row items-center justify-center !pl-3.5 sm:w-min',
           prevLink && 'ml-auto',
         ]}
       >
         {nextText || 'Next'}
-        <IconChevronsRight class="ml-2 size-4 translate-x-0 transition-transform group-hover:translate-x-0.5" />
+        <IconChevronsRight class="ml-2 size-4 translate-x-0 transition-transform group-hover/pager:translate-x-0.5" />
       </a>
     )
   }

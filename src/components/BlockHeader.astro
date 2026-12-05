@@ -2,7 +2,10 @@
 const { jpTitle, title } = Astro.props;
 ---
 
-<section data-reveal class="block-panel group relative my-12 border border-line bg-panel/60 backdrop-blur-[2px]">
+<section
+  data-reveal
+  class="block-panel group/panel relative my-12 border border-line bg-panel/60 backdrop-blur-[2px]"
+>
   <div
     class="panel-label relative flex items-center gap-3 overflow-hidden border-b border-line px-4 py-2.5"
   >
@@ -12,7 +15,7 @@ const { jpTitle, title } = Astro.props;
     <span class="ml-auto hidden text-muted/60 sm:block">{jpTitle}</span>
     <span class="status-dot ml-1" aria-hidden="true"></span>
     <span
-      class="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-accent/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:animate-[panel-sweep_1.4s_ease-in-out] group-hover:opacity-100"
+      class="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-accent/10 to-transparent opacity-0 transition-opacity duration-300 group-hover/panel:animate-[panel-sweep_1.4s_ease-in-out] group-hover/panel:opacity-100"
       aria-hidden="true"></span>
   </div>
   <slot />
