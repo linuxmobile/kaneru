@@ -1,42 +1,11 @@
 @import "tailwindcss";
 @import "katex/dist/katex.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/playfair-display";
+@import "@fontsource-variable/playfair-display/wght-italic.css";
 
 @custom-variant dark (&:where([data-theme*=dark], [data-theme*=dark] *));
-
-@font-face {
-  font-family: "Geist Mono Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 800;
-  src: url(@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2)
-    format("woff2-variations");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "GT Pressura Mono";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 800;
-  src: url(/fonts/GT-Pressura-Mono.woff2) format("woff2-variations");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Fusion Pixel 10px Monospaced JP";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src:
-    url(@fontsource/fusion-pixel-10px-monospaced-jp/files/fusion-pixel-10px-monospaced-jp-latin-400-normal.woff2)
-      format("woff2"),
-    url(@fontsource/fusion-pixel-10px-monospaced-jp/files/fusion-pixel-10px-monospaced-jp-latin-400-normal.woff)
-      format("woff");
-}
 
 @font-face {
   font-family: "Dela Gothic One";
@@ -46,14 +15,6 @@
   src:
     url(@fontsource/dela-gothic-one/files/dela-gothic-one-japanese-400-normal.woff2) format("woff2"),
     url(@fontsource/dela-gothic-one/files/dela-gothic-one-japanese-400-normal.woff) format("woff");
-}
-
-@font-face {
-  font-family: "Schabo";
-  src: url("/fonts/schabo.woff2") format("woff2");
-  font-weight: normal;
-  font-display: swap;
-  font-style: normal;
 }
 
 @theme {
@@ -80,12 +41,11 @@
   --color-yellow: var(--theme-yellow);
   --color-magenta: var(--theme-magenta);
   --color-cyan: var(--theme-cyan);
-  --default-font-family: var(--theme-font), monospace;
-  --default-mono-font-family: var(--theme-font), monospace;
-  --font-pixel: "Fusion Pixel 10px Monospaced JP";
-  --font-jp-head: "Dela Gothic One";
-  --font-title: "Schabo";
-  --font-mono: var(--theme-font), monospace;
+  --default-font-family: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --default-mono-font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-title: "Playfair Display Variable", "Playfair Display", Georgia, serif;
+  --font-jp-head: "Dela Gothic One", sans-serif;
   --color-panel: var(--surface-panel);
   --color-line: var(--surface-line);
   --color-muted: var(--surface-muted);
@@ -373,7 +333,7 @@ article img {
         }
 
         span.title {
-          @apply !text-background text-left w-fit font-pixel !py-0 !px-4 !border-none !text-sm;
+          @apply !text-background text-left w-fit font-mono !py-0 !px-4 !border-none !text-sm;
 
           &::after,
           &::before {
@@ -403,7 +363,7 @@ article img {
   h4,
   h5,
   h6 {
-    @apply font-semibold;
+    @apply font-title font-medium;
 
     a {
       @apply font-mono underline-offset-3 text-accent no-underline;
@@ -414,7 +374,7 @@ article img {
     @apply text-[1.75rem] mt-8;
 
     &::before {
-      @apply mr-2 text-accent;
+      @apply mr-2 font-mono text-accent;
     }
 
     .heading-anchor svg {
@@ -426,7 +386,7 @@ article img {
     @apply text-3xl mt-12;
 
     &::before {
-      @apply mr-2 content-['#'] text-foreground;
+      @apply mr-2 font-mono content-['#'] text-foreground;
     }
 
     .heading-anchor svg {
@@ -438,7 +398,7 @@ article img {
     @apply text-xl mt-10;
 
     &::before {
-      @apply mr-2 text-foreground;
+      @apply mr-2 font-mono text-foreground;
     }
 
     .heading-anchor svg {
@@ -450,7 +410,7 @@ article img {
     @apply text-lg mt-8;
 
     &::before {
-      @apply mr-2 bg-accent text-foreground;
+      @apply mr-2 bg-accent font-mono text-foreground;
     }
 
     .heading-anchor svg {
@@ -462,7 +422,7 @@ article img {
     @apply text-lg;
 
     &::before {
-      @apply mr-2 content-['#####'];
+      @apply mr-2 font-mono content-['#####'];
     }
 
     .heading-anchor svg {
@@ -474,7 +434,7 @@ article img {
     @apply text-lg;
 
     &::before {
-      @apply mr-2 content-['######'];
+      @apply mr-2 font-mono content-['######'];
     }
 
     .heading-anchor svg {
@@ -506,7 +466,7 @@ article img {
   }
 
   a {
-    @apply font-pixel text-link underline hover:underline;
+    @apply text-link underline hover:underline;
 
     &.heading-anchor {
       text-decoration: none;

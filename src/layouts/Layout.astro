@@ -6,6 +6,8 @@ import Footer from "~/components/Footer.astro";
 import Header from "~/components/Header.astro";
 import LightDarkAutoThemeLoader from "~/components/LightDarkAutoThemeLoader.astro";
 import SelectThemeLoader from "~/components/SelectThemeLoader.astro";
+import interFont from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import playfairFont from "@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2?url";
 import siteConfig from "~/site.config";
 import { pick, resolveThemeColorStyles } from "~/utils";
 interface Props {
@@ -146,20 +148,8 @@ const generatedCss: string = cssLines.join("\n");
     <meta name="twitter:description" content={pageDescription} />
     {pageImage && <meta name="twitter:image" content={pageImage} />}
     <meta name="keywords" content={pageKeywords} />
-    <link
-      rel="preload"
-      href="/fonts/schabo.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/GT-Pressura-Mono.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <link rel="preload" href={interFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={playfairFont} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={pageUrl} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />

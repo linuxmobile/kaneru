@@ -18,7 +18,7 @@ const config: SiteConfig = {
   socialCardAvatarImage: "./src/content/avatar.webp",
   // Font imported from @fontsource or elsewhere, used for the entire site.
   // To change this see src/styles/global.css and import a different font.
-  font: "GT Pressura Mono",
+  font: "Inter Variable",
   // For pagination, the number of posts to display per page.
   // The homepage will display half this number in the "Latest Posts" section.
   pageSize: 6,
