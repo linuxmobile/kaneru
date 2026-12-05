@@ -1,13 +1,31 @@
 ---
 import SocialLinks from "~/components/SocialLinks.astro";
 import siteConfig from "~/site.config";
+
+const ribbon = " .'`:;!toS%X8#@".repeat(10);
 ---
 
-<footer
-  class="mt-auto grow-0 flex flex-row items-center justify-between max-w-full text-xs text-background bg-accent"
->
-  <div class="flex flex-col md:flex-row flex-wrap flex-1 items-center justify-start px-2">
-    <span class="my-1">© Not really copyrighted, but we pretend it is.</span>
+<footer class="mt-auto grow-0 border-t border-line bg-background/70 backdrop-blur-sm">
+  <div
+    class="ascii-ribbon hidden select-none border-b border-line/60 py-1 text-[12px] leading-none sm:block"
+    aria-hidden="true"
+  >
+    <span class="ascii-ribbon-track">
+      <span class="pr-8">{ribbon}</span><span class="pr-8">{ribbon}</span>
+    </span>
   </div>
-  {siteConfig.socialLinks && <SocialLinks socialLinks={siteConfig.socialLinks} />}
+  <div
+    class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 font-mono text-[11px] text-muted"
+  >
+    <div class="flex items-center gap-2">
+      <span class="text-accent">©</span>
+      <span>not really copyrighted, but we pretend</span>
+    </div>
+    <div class="flex items-center gap-4">
+      <span class="hidden items-center gap-1.5 uppercase tracking-[0.2em] sm:flex">
+        <span class="status-dot"></span> eof
+      </span>
+      {siteConfig.socialLinks && <SocialLinks socialLinks={siteConfig.socialLinks} />}
+    </div>
+  </div>
 </footer>

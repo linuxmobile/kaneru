@@ -136,11 +136,8 @@ html {
 }
 
 @keyframes ascii-drift {
-  from {
-    background-position: 0 0;
-  }
   to {
-    background-position: 640px 0;
+    transform: translateX(-50%);
   }
 }
 
@@ -181,12 +178,19 @@ html {
 }
 
 .ascii-ribbon {
-  --glyphs: " .'`:;!toS%X8#@";
   overflow: hidden;
   white-space: nowrap;
   color: color-mix(in srgb, var(--theme-accent) 28%, transparent);
-  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
-  animation: ascii-drift 18s linear infinite;
+  mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+}
+
+.ascii-ribbon-track {
+  display: inline-flex;
+  animation: ascii-drift 26s linear infinite;
+}
+
+.social-link {
+  @apply text-accent/60 transition-colors hover:text-accent;
 }
 
 .panel {

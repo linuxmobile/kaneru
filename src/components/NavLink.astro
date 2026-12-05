@@ -3,16 +3,30 @@ import type { NavLink } from "~/types";
 
 interface Props {
 	link: NavLink;
+	active?: boolean;
 }
 
-const { link } = Astro.props;
+const { link, active } = Astro.props;
 ---
 
 <a
-  class="px-3 underline"
-  rel={link.external ? 'noopener noreferrer' : undefined}
-  target={link.external ? '_blank' : undefined}
+  class:list={[
+    'relative inline-flex no-underline transition-colors after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:bg-accent after:transition-transform after:duration-300',
+    active
+      ? 'text-accent after:scale-x-100'
+      : 'text-foreground/70 after:scale-x-0 hover:text-accent hover:after:scale-x-100',
+  ]}
   href={link.url}
+  aria-current={active ? "page" : undefined}
+  rel={link.external ? "noopener noreferrer" : undefined}
+  target={link.external ? "_blank" : undefined}
 >
   {link.name}
+  {
+    link.external && (
+      <span class="ml-1 text-[9px] text-muted" aria-hidden="true">
+        ↗
+      </span>
+    )
+  }
 </a>
