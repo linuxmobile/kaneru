@@ -16,11 +16,17 @@ const tagsGroup = await TagsGroup.build(posts);
       <li>
         <a
           href={tag.url}
-          class="flex items-center gap-2 border border-line bg-panel/40 py-0.5 pl-2 font-mono text-[10px] uppercase tracking-[0.14em] text-foreground/80 no-underline transition-colors hover:border-accent/60 hover:text-accent"
+          class="flex items-stretch border border-line bg-panel/40 font-mono text-[10px] uppercase tracking-[0.14em] text-foreground/80 no-underline transition-colors hover:border-accent/60 hover:text-accent"
         >
-          <span class="text-muted/60">#</span>
-          {tag.title}
-          <span class="bg-accent/15 px-2 py-1 text-accent">{tag.entries.length}</span>
+          <span class="flex items-center gap-1.5 py-1 pl-2 pr-2">
+            <span class="text-muted/60">#</span>
+            {tag.title}
+          </span>
+          <span
+            class="flex items-center border-l border-line bg-accent/15 px-2 tabular-nums text-accent transition-colors"
+          >
+            {tag.entries.length}
+          </span>
         </a>
       </li>
     ))
