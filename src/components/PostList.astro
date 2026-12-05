@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Pagination from "~/components/Pagination.astro";
+import PostPreview from "~/components/PostPreview.astro";
+
+interface Props {
+	posts: CollectionEntry<"blog">[];
+	label?: string;
+	pagination?: {
+		prevLink?: string;
+		prevText?: string;
+		nextLink?: string;
+		nextText?: string;
+	};
+}
+
+const { posts, label = "entries", pagination } = Astro.props;
+---
+
+<section class="mt-6 border border-line bg-panel/40 backdrop-blur-[1px]">
+  <div class="panel-label border-b border-line px-4 py-2.5">
+    <span class="text-accent">//</span>
+    <span>{posts.length} {label}</span>
+    <span class="status-dot ml-auto"></span>
+  </div>
+  {posts.map((post) => <PostPreview post={post} />)}
+  {pagination && <Pagination {...pagination} />}
+</section>

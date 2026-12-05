@@ -18,6 +18,8 @@
   const ctx = canvas?.getContext('2d');
 
   if (canvas && ctx) {
+    const target = canvas;
+    const context = ctx;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     let width = 0;
@@ -47,9 +49,9 @@
     };
 
     const draw = () => {
-      ctx.clearRect(0, 0, width, height);
-      ctx.font = `500 13px "GT Pressura Mono", "Geist Mono", monospace`;
-      ctx.textBaseline = 'top';
+      context.clearRect(0, 0, width, height);
+      context.font = `500 13px "GT Pressura Mono", "Geist Mono", monospace`;
+      context.textBaseline = 'top';
 
       const [r, g, b] = accent;
 
@@ -68,8 +70,8 @@
           if (!glyph.trim()) continue;
 
           const alpha = (0.05 + brightness * 0.3) * (0.65 + noise * 0.55);
-          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-          ctx.fillText(glyph, col * cell + 2, row * cell);
+          context.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+          context.fillText(glyph, col * cell + 2, row * cell);
         }
       }
     };
@@ -107,11 +109,11 @@
       cols = Math.ceil(width / cell) + 1;
       rows = Math.ceil(height / cell) + 1;
 
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      target.width = Math.round(width * dpr);
+      target.height = Math.round(height * dpr);
+      target.style.width = `${width}px`;
+      target.style.height = `${height}px`;
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       readAccent();
       draw();

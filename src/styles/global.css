@@ -178,6 +178,7 @@ html {
 }
 
 .ascii-ribbon {
+  display: block;
   overflow: hidden;
   white-space: nowrap;
   color: color-mix(in srgb, var(--theme-accent) 28%, transparent);
@@ -193,24 +194,32 @@ html {
   @apply text-accent/60 transition-colors hover:text-accent;
 }
 
-.panel {
-  @apply relative border border-line bg-panel/70;
-  backdrop-filter: blur(2px);
-}
-
 .panel-label {
   @apply flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em];
 }
 
-[data-reveal] {
+main {
+  counter-reset: block;
+}
+
+.block-panel {
+  counter-increment: block;
+}
+
+.block-index::before {
+  content: counter(block, decimal-leading-zero);
+}
+
+html.has-motion [data-reveal] {
   opacity: 0;
   transform: translateY(14px);
   transition:
     opacity 0.55s ease,
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
 }
 
-[data-reveal].is-revealed {
+html.has-motion [data-reveal].is-revealed {
   opacity: 1;
   transform: none;
 }
@@ -225,7 +234,7 @@ html {
     scroll-behavior: auto !important;
   }
 
-  [data-reveal] {
+  html.has-motion [data-reveal] {
     opacity: 1;
     transform: none;
   }
@@ -281,7 +290,7 @@ a {
 }
 
 a.button {
-  @apply inline-flex text-foreground border border-accent py-1.5 px-3 whitespace-nowrap hover:text-background hover:bg-accent transition-colors;
+  @apply inline-flex items-center border border-line bg-panel/60 py-1.5 px-3 font-mono text-[11px] uppercase tracking-[0.16em] whitespace-nowrap transition-colors hover:border-accent/60 hover:text-accent;
 }
 
 header button,

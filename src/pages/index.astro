@@ -48,7 +48,7 @@ const postsHaveSeries = sortedPosts.some((post) => post.data.series);
   {
     sortedPosts.length > 0 && (
       <BlockHeader jpTitle="最新" title="Latest">
-      <div class="px-3">
+      <div>
         {sortedPosts
           .reverse()
           .slice(0, Math.floor(siteConfig.pageSize / 2))

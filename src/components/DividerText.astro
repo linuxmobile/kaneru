@@ -1,12 +1,22 @@
 ---
-interface Props {
-	text: string;
-}
 const { text } = Astro.props;
+const ribbon = " .'`:;!toS%X8#@".repeat(6);
 ---
 
-<div class="flex gap-3 items-center my-4">
-  <hr class="flex-1 bg-accent h-0.5 border-none" />
-  <span class="shrink-0 whitespace-nowrap">{text}</span>
-  <hr class="flex-1 bg-accent h-0.5 border-none" />
+<div
+  class="my-6 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.28em]"
+>
+  <span class="ascii-ribbon flex-1 text-[12px]" aria-hidden="true">
+    <span class="ascii-ribbon-track">
+      <span class="pr-8">{ribbon}</span><span class="pr-8">{ribbon}</span>
+    </span>
+  </span>
+  <span class="shrink-0 whitespace-nowrap border border-line bg-panel/60 px-2.5 py-1 text-accent">
+    {text}
+  </span>
+  <span class="ascii-ribbon flex-1 text-[12px]" aria-hidden="true">
+    <span class="ascii-ribbon-track">
+      <span class="pr-8">{ribbon}</span><span class="pr-8">{ribbon}</span>
+    </span>
+  </span>
 </div>

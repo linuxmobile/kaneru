@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
 import PageHeader from "~/components/PageHeader.astro";
-import PostPreview from "~/components/PostPreview.astro";
+import PostList from "~/components/PostList.astro";
 import Layout from "~/layouts/Layout.astro";
 import { SeriesGroup } from "~/utils";
 
@@ -24,12 +24,6 @@ const { posts, seriesTitle } = Astro.props;
 >
   <div class="mt-2 sm:mt-0">
     <PageHeader titlePieces={['series', seriesTitle]} />
-    {
-      posts.map((post) => {
-        return (
-          <PostPreview post={post} />
-        )
-      })
-    }
+    <PostList posts={posts} label={`entries in ${seriesTitle}`} />
   </div>
 </Layout>

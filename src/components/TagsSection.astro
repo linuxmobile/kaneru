@@ -10,16 +10,17 @@ const { posts } = Astro.props;
 const tagsGroup = await TagsGroup.build(posts);
 ---
 
-<ul class="flex flex-wrap gap-x-2 gap-y-2 my-5 px-3 text-xs">
+<ul class="my-5 flex flex-wrap gap-2 px-4 text-xs">
   {
     tagsGroup.sortCollationsLargest().map((tag) => (
       <li>
         <a
           href={tag.url}
-          class="flex items-center gap-2.5 pl-2 bg-transparent text-foreground border border-accent hover:bg-accent hover:text-background"
+          class="flex items-center gap-2 border border-line bg-panel/40 py-0.5 pl-2 font-mono text-[10px] uppercase tracking-[0.14em] text-foreground/80 no-underline transition-colors hover:border-accent/60 hover:text-accent"
         >
+          <span class="text-muted/60">#</span>
           {tag.title}
-          <span class="bg-accent text-background py-2 px-3">{tag.entries.length}</span>
+          <span class="bg-accent/15 px-2 py-1 text-accent">{tag.entries.length}</span>
         </a>
       </li>
     ))

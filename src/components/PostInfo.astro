@@ -27,37 +27,37 @@ if (seriesFrontmatter) {
 }
 ---
 
-<div class:list={[className, 'text-foreground/80']}>
-  <div
-    class="flex flex-col gap-4 sm:gap-2 sm:flex-wrap items-start sm:items-center sm:flex-row"
-  >
+<div class:list={[className, 'text-muted']}>
+  <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
     {
       series && seriesPostNumber && seriesTotal && (
         <a
-          class="flex items-center gap-2.5 pl-2 bg-transparent text-foreground text-xs border border-accent"
+          class="inline-flex w-fit items-center gap-2 border border-line px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] text-foreground/80 no-underline transition-colors hover:border-accent/60 hover:text-accent"
           href={series.url}
         >
           {series.title}
-          <span class="bg-accent text-background py-2 px-3">
+          <span class="bg-accent/15 px-1.5 py-0.5 text-accent">
             {seriesPostNumber} / {seriesTotal}
           </span>
         </a>
       )
     }
-    <div class="shrink-0 pl-0.5 text-[17px] sm:text-base">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px]">
       <time>{dateString(post.data.published)}</time>
       {
         post.data.author && (
-          <span class="before:content-['/'] before:font-bold before:inline-block before:mx-0.5">
-            {post.data.author}
-          </span>
+          <>
+            <span class="text-muted/50">/</span>
+            <span>{post.data.author}</span>
+          </>
         )
       }
       {
         minutesRead && (
-          <span class="before:content-['/'] before:inline-block before:mx-0.5">
-            {minutesRead}
-          </span>
+          <>
+            <span class="text-muted/50">/</span>
+            <span>{minutesRead}</span>
+          </>
         )
       }
     </div>
