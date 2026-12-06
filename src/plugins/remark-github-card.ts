@@ -12,8 +12,11 @@ function isNodeDirective(node: Node): node is Directives {
   );
 }
 
+/** hast fields mdast-util-to-hast reads off a node's `data`. */
+type HastData = { hName: string; hProperties: Properties };
+
 /** From Astro Starlight: Function that generates an mdast HTML tree ready for conversion to HTML by rehype. */
-function h(el: string, attrs: Properties = {}, children: any[] = []): P {
+function h(el: string, attrs: Properties = {}, children: any[] = []): P & { data: HastData } {
   const { properties, tagName } = _h(el, attrs);
   return {
     children: children.filter((child) => !!child),

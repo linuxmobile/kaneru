@@ -198,7 +198,7 @@ export async function GET(context: APIContext) {
   // The card carries no live text (satori outlines every glyph), so resvg can
   // skip the system font scan it would otherwise run on every raster.
   const png = new Resvg(svg, { font: { loadSystemFonts: false } }).render().asPng();
-  return new Response(png, {
+  return new Response(new Uint8Array(png), {
     headers: {
       "Cache-Control": "public, max-age=31536000, immutable",
       "Content-Type": "image/png",
@@ -208,7 +208,7 @@ export async function GET(context: APIContext) {
 
 export async function getStaticPaths() {
   const posts = await getSortedPosts();
-  const cards = await Promise.all(
+  const cards: { params: { slug: string }; props: CardProps }[] = await Promise.all(
     posts.map(async (post, index) => {
       const { remarkPluginFrontmatter } = await render(post);
       return {
