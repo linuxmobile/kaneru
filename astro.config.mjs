@@ -1,6 +1,6 @@
 // @ts-check
 
-import { rehypeHeadingIds } from "@astrojs/markdown-remark";
+import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
@@ -30,32 +30,34 @@ export default defineConfig({
   trailingSlash: siteConfig.trailingSlashes ? "always" : "never",
   prefetch: true,
   markdown: {
-    remarkPlugins: [
-      [remarkDescription, { maxChars: 200 }],
-      remarkReadingTime,
-      remarkDirective,
-      remarkGithubCard,
-      remarkAdmonitions,
-      [remarkCharacterDialogue, { characters: siteConfig.characters }],
-      remarkUnknownDirectives,
-      remarkMath,
-      remarkGemoji,
-    ],
-    rehypePlugins: [
-      [rehypeHeadingIds, { headingIdCompat: true }],
-      [rehypeAutolinkHeadings, { behavior: "wrap" }],
-      rehypeTitleFigure,
-      [
-        rehypeExternalLinks,
-        {
-          rel: ["noreferrer", "noopener"],
-          target: "_blank",
-        },
+    processor: unified({
+      remarkPlugins: [
+        [remarkDescription, { maxChars: 200 }],
+        remarkReadingTime,
+        remarkDirective,
+        remarkGithubCard,
+        remarkAdmonitions,
+        [remarkCharacterDialogue, { characters: siteConfig.characters }],
+        remarkUnknownDirectives,
+        remarkMath,
+        remarkGemoji,
       ],
-      rehypeUnwrapImages,
-      rehypePixelated,
-      rehypeKatex,
-    ],
+      rehypePlugins: [
+        [rehypeHeadingIds, { headingIdCompat: true }],
+        [rehypeAutolinkHeadings, { behavior: "wrap" }],
+        rehypeTitleFigure,
+        [
+          rehypeExternalLinks,
+          {
+            rel: ["noreferrer", "noopener"],
+            target: "_blank",
+          },
+        ],
+        rehypeUnwrapImages,
+        rehypePixelated,
+        rehypeKatex,
+      ],
+    }),
   },
   image: {
     responsiveStyles: true,
