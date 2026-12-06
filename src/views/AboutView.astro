@@ -1,12 +1,15 @@
 ---
 import BlockHeader from "~/components/BlockHeader.astro";
+import ChronicleStats from "~/components/ChronicleStats.astro";
 import HomeBanner from "~/components/HomeBanner.astro";
-import Pagination from "~/components/Pagination.astro";
-import PostPreview from "~/components/PostPreview.astro";
-import { localizePath, useTranslations, type Lang } from "~/i18n/ui";
+import LanguageBars from "~/components/LanguageBars.astro";
+import LatestRepoRow from "~/components/LatestRepoRow.astro";
+import ProfileStats from "~/components/ProfileStats.astro";
+import RepoCard from "~/components/RepoCard.astro";
+import StackChips from "~/components/StackChips.astro";
+import { getProfile } from "~/data/profile";
+import { useTranslations, type Lang } from "~/i18n/ui";
 import Layout from "~/layouts/Layout.astro";
-import siteConfig from "~/site.config";
-import { getSortedPosts } from "~/utils";
 
 interface Props {
 	lang: Lang;
@@ -14,39 +17,73 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const sortedPosts = await getSortedPosts(lang);
-const intro = lang === "es" ? "Soy linuxmobile" : "I'm linuxmobile";
+const profile = await getProfile(lang);
 ---
 
 <Layout lang={lang} title={t("about.title")}>
-  <section class="my-6 flex flex-col gap-y-3">
+  <section class="mt-4 mb-5">
     <HomeBanner
       jpTitle="私について"
       title={t("about.title")}
       readmeLabel={t("home.readme")}
       profileLabel={t("home.profile")}
     />
-    <BlockHeader jpTitle="私は誰ですか？" title={t("about.who")}>
-      <div class="px-4 py-6">
-        <div class:list={['max-w-full leading-6 flex flex-col gap-y-3 text-foreground/85']}>
-          <p class="flex">{intro}</p>
+  </section>
+  <BlockHeader jpTitle="私は誰ですか？" title={t("about.who")}>
+    <div class="px-4 py-6">
+      <div class="flex max-w-full flex-col gap-y-3 leading-6 text-foreground/85">
+        {profile.intro.map((paragraph) => <p>{paragraph}</p>)}
+        <p class="mt-2 font-title text-lg italic text-accent/90">{profile.closing}</p>
+      </div>
+      <div class="mt-6 max-w-md">
+        <ProfileStats stats={profile.stats} />
+      </div>
+    </div>
+  </BlockHeader>
+  <BlockHeader jpTitle="リポジトリ" title={profile.sections.projects}>
+    <div class="grid gap-3 px-4 py-5 sm:grid-cols-2">
+      {profile.repos.map((repo) => <RepoCard repo={repo} />)}
+    </div>
+  </BlockHeader>
+  <BlockHeader jpTitle="最近のリポジトリ" title={profile.sections.latestRepos}>
+    <div class="py-1">
+      {profile.latestRepos.map((repo, index) => <LatestRepoRow repo={repo} index={index} />)}
+    </div>
+  </BlockHeader>
+  <BlockHeader jpTitle="スタック" title={profile.sections.stack}>
+    <div class="grid gap-6 px-4 py-5 sm:grid-cols-2">
+      <div class="flex flex-col">
+        <h3 class="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+          {profile.sections.stackLabel}
+        </h3>
+        <StackChips stack={profile.stack} />
+        <div class="mt-6">
+          <h3 class="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+            {profile.sections.activityLabel}
+          </h3>
+          <ul class="border border-line bg-background/70">
+            {
+              profile.activity.map((activity) => (
+                <li class="flex items-center justify-between border-b border-line px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] last:border-b-0">
+                  <span class="text-foreground/75">{activity.date}</span>
+                  <span class="text-accent">{activity.count}</span>
+                </li>
+              ))
+            }
+          </ul>
         </div>
       </div>
-    </BlockHeader>
-  </section>
-  {
-    sortedPosts.length > 0 && (
-      <BlockHeader jpTitle="最新の投稿" title={t("about.latest")}>
-        <div>
-          {sortedPosts
-            .reverse()
-            .slice(0, Math.floor(siteConfig.pageSize / 2))
-            .map((post, index) => (
-              <PostPreview post={post} index={index} totalCount={sortedPosts.length} />
-            ))}
-          <Pagination nextLink={localizePath("/blog", lang)} nextText={t("home.articles")} />
-        </div>
-      </BlockHeader>
-    )
-  }
+      <div>
+        <h3 class="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+          {profile.sections.languagesLabel}
+        </h3>
+        <LanguageBars languages={profile.languages} />
+      </div>
+    </div>
+  </BlockHeader>
+  <BlockHeader jpTitle="記録" title={profile.sections.chronicle}>
+    <div class="px-4 py-5">
+      <ChronicleStats stats={profile.chronicle} />
+    </div>
+  </BlockHeader>
 </Layout>

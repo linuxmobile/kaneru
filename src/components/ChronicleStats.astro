@@ -1,0 +1,22 @@
+---
+import type { ProfileStat } from "~/data/profile";
+
+interface Props {
+  stats: ProfileStat[];
+}
+
+const { stats } = Astro.props;
+---
+
+<div class="grid grid-cols-2 border border-line bg-background/70 sm:grid-cols-4">
+  {
+    stats.map((stat) => (
+      <div class="flex flex-col gap-0.5 border-b border-r border-line px-4 py-3 [&:nth-child(2n)]:border-r-0 sm:border-b-0 sm:[&:nth-child(2n)]:border-r sm:last:border-r-0">
+        <span class="font-mono text-lg text-accent">{stat.value}</span>
+        <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+          {stat.label}
+        </span>
+      </div>
+    ))
+  }
+</div>

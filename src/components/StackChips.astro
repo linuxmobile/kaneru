@@ -1,0 +1,17 @@
+---
+interface Props {
+  stack: string[];
+}
+
+const { stack } = Astro.props;
+---
+
+<ul class="flex flex-wrap gap-2">
+  {
+    stack.map((item) => (
+      <li class="border border-line bg-panel/60 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-foreground/80">
+        {item}
+      </li>
+    ))
+  }
+</ul>

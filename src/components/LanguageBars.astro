@@ -1,0 +1,28 @@
+---
+import type { ProfileLanguage } from "~/data/profile";
+
+interface Props {
+  languages: ProfileLanguage[];
+}
+
+const { languages } = Astro.props;
+---
+
+<div class="flex flex-col gap-3">
+  {
+    languages.map((language) => (
+      <div>
+        <div class="flex items-baseline justify-between font-mono text-[10px] uppercase tracking-[0.14em]">
+          <span class="text-foreground/80">{language.name}</span>
+          <span class="text-muted">{language.percent}%</span>
+        </div>
+        <div class="mt-1.5 h-1.5 bg-foreground/10">
+          <div
+            class="h-full"
+            style={`width: ${language.percent}%; background-color: ${language.color}`}
+          />
+        </div>
+      </div>
+    ))
+  }
+</div>
