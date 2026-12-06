@@ -55,6 +55,7 @@ const ogOptions: SatoriOptions = {
 
 const panelFill = "rgba(7, 20, 25, 0.82)";
 const barFill = "rgba(7, 20, 25, 0.70)";
+const domain = siteConfig.site.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 const titleSize = (title: string) => {
   const length = title.length;
@@ -180,7 +181,7 @@ const markup = ({ title, pubDate, minutesRead, number, author }: CardProps): El 
           box({ alignItems: "center", justifyContent: "space-between" }, [
             monoLabel({ color: ink.muted, fontSize: 13 }, pubDate ? `${pubDate} — ${author}` : author),
             box({ gap: 8 }, [
-              chip(number ? `#${String(number).padStart(2, "0")}` : "kaneru.netlify.app"),
+              chip(number ? `#${String(number).padStart(2, "0")}` : domain),
               ...(minutesRead ? [chip(minutesRead)] : []),
             ]),
           ]),
