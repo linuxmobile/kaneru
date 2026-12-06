@@ -6,6 +6,7 @@
 
 <canvas
   id="ascii-field"
+  transition:persist
   aria-hidden="true"
   class="pointer-events-none fixed inset-0 z-0 h-full w-full"
 ></canvas>
@@ -51,7 +52,7 @@
   const canvas = document.getElementById('ascii-field') as HTMLCanvasElement | null;
   const ctx = canvas?.getContext('2d');
 
-  if (canvas && ctx) {
+  if (canvas && ctx && canvas.dataset.asciiBooted !== 'true') {
     const target = canvas;
     const context = ctx;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -219,7 +220,7 @@
 
     const draw = () => {
       context.clearRect(0, 0, width, height);
-      if (!tileAtlas || !glyphAtlas) return;
+      if (!sinA || !tileAtlas || !glyphAtlas) return;
 
       const sinP = Math.sin(phase);
       const cosP = Math.cos(phase);
@@ -281,6 +282,10 @@
     };
 
     const tick = (now: number) => {
+      if (!target.isConnected) {
+        clearFrames();
+        return;
+      }
       if (now - lastDraw >= FRAME_MS) {
         const delta = (now - lastDraw) / 1000;
         lastDraw = now;
@@ -307,6 +312,12 @@
       draw();
     };
 
+    const recolor = () => {
+      readTheme();
+      buildAtlases();
+      draw();
+    };
+
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
@@ -330,8 +341,23 @@
       resizeHandle = requestAnimationFrame(resize);
     };
 
-    resize();
-    start();
+    const boot = () => {
+      if (target.dataset.asciiBooted === 'true') return;
+      target.dataset.asciiBooted = 'true';
+
+      // Let the first paint through before building the atlas and wave field.
+      const run = () => {
+        resize();
+        start();
+      };
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(run, { timeout: 250 });
+      } else {
+        window.setTimeout(run, 60);
+      }
+    };
+
+    boot();
 
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const onPointerMove = (event: PointerEvent) => {
@@ -360,16 +386,12 @@
     reducedMotion.addEventListener('change', start);
 
     new MutationObserver(() => {
-      prepare();
+      recolor();
     }).observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
     });
 
-    document.addEventListener('astro:before-swap', clearFrames);
-    document.addEventListener('astro:page-load', () => {
-      resize();
-      start();
-    });
+    document.addEventListener('astro:page-load', boot);
   }
 </script>
