@@ -23,53 +23,64 @@ const t = useTranslations(getLangFromUrl(Astro.url));
 </button>
 
 <script>
-  const themeButton = document.getElementById('theme-change-button')
-  const lightThemeId = themeButton?.getAttribute('data-light')
-  const darkThemeId = themeButton?.getAttribute('data-dark')
-  const sunIcon = themeButton?.querySelector('#icon-light')
-  const moonIcon = themeButton?.querySelector('#icon-dark')
-  const sunMoonIcon = themeButton?.querySelector('#icon-auto')
-  const updateIcons = (theme: string) => {
-    if (theme === lightThemeId) {
-      sunIcon?.classList.remove('hidden')
-      moonIcon?.classList.add('hidden')
-      sunMoonIcon?.classList.add('hidden')
-    } else if (theme === darkThemeId) {
-      sunIcon?.classList.add('hidden')
-      moonIcon?.classList.remove('hidden')
-      sunMoonIcon?.classList.add('hidden')
-    } else {
-      sunIcon?.classList.add('hidden')
-      moonIcon?.classList.add('hidden')
-      sunMoonIcon?.classList.remove('hidden')
-    }
-  }
-  const currentTheme = localStorage.getItem('data-theme') || 'auto'
-  updateIcons(currentTheme)
-  themeButton?.addEventListener('click', () => {
-    // Toggle between light, dark, and auto themes
-    // Only need to update localStorage because there should be a listener in Layout.astro
-    const currentTheme = localStorage.getItem('data-theme') || darkThemeId
-    let newTheme
-    if (currentTheme === lightThemeId) {
-      newTheme = darkThemeId
-    } else if (currentTheme === darkThemeId) {
-      newTheme = 'auto'
-    } else {
-      newTheme = lightThemeId
-    }
-    if (newTheme) {
-      updateIcons(newTheme)
-      localStorage.setItem('data-theme', newTheme)
-      if (newTheme === 'auto') {
-        const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)')
-        document.documentElement.setAttribute(
-          'data-theme',
-          prefersDarkScheme.matches ? darkThemeId || 'auto' : lightThemeId || 'auto',
-        )
+  const initThemeButton = () => {
+    const themeButton = document.getElementById('theme-change-button')
+    if (!themeButton) return
+
+    const lightThemeId = themeButton.getAttribute('data-light')
+    const darkThemeId = themeButton.getAttribute('data-dark')
+    const sunIcon = themeButton.querySelector('#icon-light')
+    const moonIcon = themeButton.querySelector('#icon-dark')
+    const sunMoonIcon = themeButton.querySelector('#icon-auto')
+
+    const updateIcons = (theme: string) => {
+      if (theme === lightThemeId) {
+        sunIcon?.classList.remove('hidden')
+        moonIcon?.classList.add('hidden')
+        sunMoonIcon?.classList.add('hidden')
+      } else if (theme === darkThemeId) {
+        sunIcon?.classList.add('hidden')
+        moonIcon?.classList.remove('hidden')
+        sunMoonIcon?.classList.add('hidden')
       } else {
-        document.documentElement.setAttribute('data-theme', newTheme)
+        sunIcon?.classList.add('hidden')
+        moonIcon?.classList.add('hidden')
+        sunMoonIcon?.classList.remove('hidden')
       }
     }
-  })
+
+    updateIcons(localStorage.getItem('data-theme') || 'auto')
+
+    if (themeButton.dataset.bound === 'true') return
+    themeButton.dataset.bound = 'true'
+
+    themeButton.addEventListener('click', () => {
+      // Toggle between light, dark, and auto themes.
+      const currentTheme = localStorage.getItem('data-theme') || darkThemeId
+      let newTheme
+      if (currentTheme === lightThemeId) {
+        newTheme = darkThemeId
+      } else if (currentTheme === darkThemeId) {
+        newTheme = 'auto'
+      } else {
+        newTheme = lightThemeId
+      }
+      if (newTheme) {
+        updateIcons(newTheme)
+        localStorage.setItem('data-theme', newTheme)
+        if (newTheme === 'auto') {
+          const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)')
+          document.documentElement.setAttribute(
+            'data-theme',
+            prefersDarkScheme.matches ? darkThemeId || 'auto' : lightThemeId || 'auto',
+          )
+        } else {
+          document.documentElement.setAttribute('data-theme', newTheme)
+        }
+      }
+    })
+  }
+
+  initThemeButton()
+  document.addEventListener('astro:page-load', initThemeButton)
 </script>
