@@ -5,7 +5,6 @@ import type { APIContext, InferGetStaticPropsType } from "astro";
 import { render } from "astro:content";
 import type { ReactNode } from "react";
 import satori, { type SatoriOptions } from "satori";
-import { html } from "satori-html";
 import siteConfig from "~/site.config";
 import { dateString, getSortedPosts, resolveThemeColorStyles } from "~/utils";
 
@@ -22,9 +21,6 @@ const assetUri = (name: string) =>
 const playfair = fontFile("PlayfairDisplay-500.ttf");
 const inter = fontFile("Inter-400.ttf");
 const mono = fontFile("JetBrainsMono-400.ttf");
-const delaGothic = fs.readFileSync(
-  path.resolve("./node_modules/@expo-google-fonts/dela-gothic-one/400Regular/DelaGothicOne_400Regular.ttf"),
-);
 
 const fieldImage = assetUri("og-field.png");
 
@@ -52,7 +48,6 @@ const ogOptions: SatoriOptions = {
     { data: playfair, name: "Playfair Display", style: "normal", weight: 500 },
     { data: inter, name: "Inter", style: "normal", weight: 400 },
     { data: mono, name: "JetBrains Mono", style: "normal", weight: 400 },
-    { data: delaGothic, name: "Dela Gothic One", style: "normal", weight: 400 },
   ],
   height: 630,
   width: 1200,
@@ -60,9 +55,6 @@ const ogOptions: SatoriOptions = {
 
 const panelFill = "rgba(7, 20, 25, 0.82)";
 const barFill = "rgba(7, 20, 25, 0.70)";
-
-const monoLabel = (extra = "") =>
-  `font-family: 'JetBrains Mono'; letter-spacing: 0.22em; text-transform: uppercase; ${extra}`;
 
 const titleSize = (title: string) => {
   const length = title.length;
@@ -80,57 +72,115 @@ interface CardProps {
   author: string;
 }
 
-const chip = (value: string) => `
-	<div style="display: flex; align-items: center; border: 1px solid ${ink.line}; background: ${panelFill}; padding: 7px 12px; ${monoLabel(
-    `color: ${ink.muted}; font-size: 13px;`,
-  )}">
-		${value}
-	</div>`;
+// Satori takes an element tree, so the card is described as data. Building it
+// here instead of parsing a template keeps the base64 field out of an HTML
+// string and avoids whitespace-only text nodes entirely.
+type El = { type: string; props: { style?: Record<string, unknown>; children?: unknown } };
 
-// satori treats whitespace-only text nodes as children, so the template is
-// collapsed to a single line of markup before it reaches the renderer.
-const compact = (source: string) => source.replace(/\n\s*/g, "").replace(/>\s+</g, "><");
+type Style = Record<string, string | number>;
 
-const markup = ({ title, pubDate, minutesRead, number, author }: CardProps) =>
-  compact(`
-	<div style="display: flex; flex-direction: column; position: relative; overflow: hidden; width: 1200px; height: 630px; background: ${ink.bg}; border: 1px solid ${ink.line}; font-family: 'Inter';">
-		<img src="${fieldImage}" style="position: absolute; top: 0; left: 0; width: 1200px; height: 630px; opacity: 0.34;" />
+const box = (style: Style, children: unknown = []): El => ({
+  type: "div",
+  props: { style: { display: "flex", ...style }, children },
+});
 
-		<div style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; position: relative; height: 76px; padding: 0 52px; border-bottom: 1px solid ${ink.line}; background: ${barFill};">
-			<div style="display: flex; flex-direction: row; align-items: center; gap: 14px;">
-				<span style="${monoLabel(`color: ${ink.accent}; font-size: 15px;`)}">kaneru / blog</span>
-			</div>
-			<span style="${monoLabel(`color: ${ink.muted}; font-size: 13px;`)}">${pubDate ? `${pubDate}` : "field notes"}</span>
-		</div>
+const monoLabel = (style: Style, children: string): El => ({
+  type: "span",
+  props: {
+    style: { fontFamily: "'JetBrains Mono'", letterSpacing: "0.22em", textTransform: "uppercase", ...style },
+    children,
+  },
+});
 
-		<div style="display: flex; flex-direction: column; position: relative; flex: 1; padding: 52px; justify-content: space-between;">
-			<div style="display: flex; flex-direction: column; gap: 22px;">
-				<span style="${monoLabel(`color: ${ink.accent}; font-size: 14px;`)}">// ${number ? "post" : "kernel"}</span>
-				<div style="display: flex; font-family: 'Playfair Display'; font-size: ${titleSize(title)}px; line-height: 1.06; color: ${ink.title}; max-width: 980px;">
-					${title}
-				</div>
-			</div>
-			<div style="display: flex; flex-direction: column; gap: 18px;">
-				<div style="display: flex; height: 1px; width: 100%; background: ${ink.line};"></div>
-				<div style="display: flex; flex-direction: row; align-items: center; justify-content: space-between;">
-					<span style="${monoLabel(`color: ${ink.muted}; font-size: 13px;`)}">${pubDate ? `${pubDate} — ${author}` : author}</span>
-					<div style="display: flex; flex-direction: row; gap: 8px;">
-						${number ? chip(`#${String(number).padStart(2, "0")}`) : chip("kaneru.netlify.app")}
-						${minutesRead ? chip(minutesRead) : ""}
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-`);
+const chip = (value: string): El =>
+  box(
+    {
+      alignItems: "center",
+      border: `1px solid ${ink.line}`,
+      background: panelFill,
+      padding: "7px 12px",
+      fontFamily: "'JetBrains Mono'",
+      letterSpacing: "0.22em",
+      textTransform: "uppercase",
+      color: ink.muted,
+      fontSize: 13,
+    },
+    value,
+  );
+
+const markup = ({ title, pubDate, minutesRead, number, author }: CardProps): El =>
+  box(
+    {
+      flexDirection: "column",
+      position: "relative",
+      overflow: "hidden",
+      width: 1200,
+      height: 630,
+      background: ink.bg,
+      border: `1px solid ${ink.line}`,
+      fontFamily: "'Inter'",
+    },
+    [
+      {
+        type: "img",
+        props: {
+          src: fieldImage,
+          width: 1200,
+          height: 630,
+          style: { position: "absolute", top: 0, left: 0, width: 1200, height: 630, opacity: 0.34 },
+        },
+      },
+      box(
+        {
+          alignItems: "center",
+          justifyContent: "space-between",
+          position: "relative",
+          height: 76,
+          padding: "0 52px",
+          borderBottom: `1px solid ${ink.line}`,
+          background: barFill,
+        },
+        [
+          box({ alignItems: "center", gap: 14 }, [monoLabel({ color: ink.accent, fontSize: 15 }, "kaneru / blog")]),
+          monoLabel({ color: ink.muted, fontSize: 13 }, pubDate ?? "field notes"),
+        ],
+      ),
+      box({ flexDirection: "column", position: "relative", flex: 1, padding: 52, justifyContent: "space-between" }, [
+        box({ flexDirection: "column", gap: 22 }, [
+          monoLabel({ color: ink.accent, fontSize: 14 }, `// ${number ? "post" : "kernel"}`),
+          box(
+            {
+              fontFamily: "'Playfair Display'",
+              fontSize: titleSize(title),
+              lineHeight: 1.06,
+              color: ink.title,
+              maxWidth: 980,
+            },
+            title,
+          ),
+        ]),
+        box({ flexDirection: "column", gap: 18 }, [
+          box({ height: 1, width: "100%", background: ink.line }, ""),
+          box({ alignItems: "center", justifyContent: "space-between" }, [
+            monoLabel({ color: ink.muted, fontSize: 13 }, pubDate ? `${pubDate} — ${author}` : author),
+            box({ gap: 8 }, [
+              chip(number ? `#${String(number).padStart(2, "0")}` : "kaneru.netlify.app"),
+              ...(minutesRead ? [chip(minutesRead)] : []),
+            ]),
+          ]),
+        ]),
+      ]),
+    ],
+  );
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 export async function GET(context: APIContext) {
   const props = context.props as Props;
-  const card = markup(props);
-  const svg = await satori(html(card) as ReactNode, ogOptions);
-  const png = new Resvg(svg).render().asPng();
+  const svg = await satori(markup(props) as unknown as ReactNode, ogOptions);
+  // The card carries no live text (satori outlines every glyph), so resvg can
+  // skip the system font scan it would otherwise run on every raster.
+  const png = new Resvg(svg, { font: { loadSystemFonts: false } }).render().asPng();
   return new Response(png, {
     headers: {
       "Cache-Control": "public, max-age=31536000, immutable",
