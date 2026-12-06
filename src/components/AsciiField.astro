@@ -1,6 +1,7 @@
 ---
-// Ambient ASCII tidefield: the profile artwork's cell grid, alive in the page.
-// Glyph, brightness and tint all come from the shared deep-sea ramp.
+// Ambient ASCII tidefield, ported from the profile artwork's asciicells.py.
+// The wave phase moves slowly, but the canvas redraws at up to 45fps so the
+// drift stays smooth. Precomputed trig and a tile atlas keep the loop cheap.
 ---
 
 <canvas
@@ -11,8 +12,41 @@
 
 <script>
   const RAMP = " .'`:;!toS%X8#@";
-  const CELL = 24;
-  const FPS = 24;
+  const CELL = 18;
+  const GAP = 2;
+  const TILE_BUCKETS = 8;
+  const TILE_MIN_BUCKET = 3; // brightness >= 0.4
+  const TARGET_FPS = 45;
+  const FRAME_MS = 1000 / TARGET_FPS;
+  const PHASE_SPEED = 0.35; // radians per second, deliberately slow
+  const POINTER_RADIUS = 150;
+  const POINTER_RADIUS_SQ = POINTER_RADIUS * POINTER_RADIUS;
+
+  type Rgb = [number, number, number];
+  type TileStop = [number, Rgb];
+
+  const DARK_TILES: TileStop[] = [
+    [0.0, [4, 12, 15]],
+    [0.22, [6, 34, 43]],
+    [0.38, [10, 57, 70]],
+    [0.52, [16, 85, 104]],
+    [0.64, [43, 130, 151]],
+    [0.76, [101, 188, 208]],
+    [0.88, [169, 223, 232]],
+    [1.0, [222, 246, 248]],
+  ];
+  const LIGHT_TILES: TileStop[] = [
+    [0.0, [237, 245, 246]],
+    [0.22, [225, 239, 241]],
+    [0.38, [206, 229, 232]],
+    [0.52, [176, 214, 219]],
+    [0.64, [141, 196, 204]],
+    [0.76, [99, 175, 187]],
+    [0.88, [61, 154, 170]],
+    [1.0, [22, 122, 140]],
+  ];
+  const DARK_GLYPHS = ["#062630", "#d7f3f6", "#3d95a8"];
+  const LIGHT_GLYPHS = ["#f7fcfd", "#0b3b45", "#0b6d7f"];
 
   const canvas = document.getElementById('ascii-field') as HTMLCanvasElement | null;
   const ctx = canvas?.getContext('2d');
@@ -26,61 +60,217 @@
     let height = 0;
     let cols = 0;
     let rows = 0;
-    let cell = CELL;
-    let accent = [102, 207, 226];
-    let phase = 1.4;
+    let phase = 0.8;
     let frameHandle = 0;
-    let lastFrame = 0;
+    let lastDraw = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    let pointerActive = false;
+    let tiles = DARK_TILES;
+    let glyphs = DARK_GLYPHS;
+    let tileAtlas: HTMLCanvasElement | null = null;
+    let glyphAtlas: HTMLCanvasElement | null = null;
 
-    const hash = (x: number, y: number) => {
-      const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-      return n - Math.floor(n);
+    let sinA: Float32Array;
+    let cosA: Float32Array;
+    let sinB: Float32Array;
+    let cosB: Float32Array;
+    let sinC: Float32Array;
+    let cosC: Float32Array;
+    let noise: Float32Array;
+    let hashA: Float32Array;
+    let hashB: Float32Array;
+
+    const clamp = (value: number, low = 0, high = 1) =>
+      Math.max(low, Math.min(high, value));
+
+    const hashCell = (c: number, r: number, f: number) => {
+      let n =
+        (Math.imul(c, 374761393) +
+          Math.imul(r, 668265263) +
+          Math.imul(f, 1442695041)) >>>
+        0;
+      n = Math.imul(n ^ (n >>> 13), 1274126177) >>> 0;
+      return (((n ^ (n >>> 16)) >>> 0) & 0xffffff) / 0x1000000;
     };
 
-    const readAccent = () => {
-      const raw = getComputedStyle(document.documentElement)
-        .getPropertyValue('--theme-accent')
-        .trim()
-        .replace('#', '')
-        .slice(0, 6);
-      if (/^[0-9a-f]{6}$/i.test(raw)) {
-        accent = [0, 2, 4].map((i) => Number.parseInt(raw.slice(i, i + 2), 16));
+    const readTheme = () => {
+      const background = getComputedStyle(document.documentElement)
+        .getPropertyValue('--theme-background')
+        .trim();
+      const dark = (() => {
+        const hex = background.replace('#', '').slice(0, 6);
+        if (!/^[0-9a-f]{6}$/i.test(hex)) return true;
+        const r = Number.parseInt(hex.slice(0, 2), 16);
+        const g = Number.parseInt(hex.slice(2, 4), 16);
+        const b = Number.parseInt(hex.slice(4, 6), 16);
+        return r * 0.2126 + g * 0.7152 + b * 0.0722 < 128;
+      })();
+      tiles = dark ? DARK_TILES : LIGHT_TILES;
+      glyphs = dark ? DARK_GLYPHS : LIGHT_GLYPHS;
+    };
+
+    const tileColor = (brightness: number): Rgb => {
+      for (let i = 0; i < tiles.length - 1; i++) {
+        const [b0, c0] = tiles[i];
+        const [b1, c1] = tiles[i + 1];
+        if (brightness <= b1) {
+          const k = clamp((brightness - b0) / (b1 - b0));
+          return [
+            Math.round(c0[0] + (c1[0] - c0[0]) * k),
+            Math.round(c0[1] + (c1[1] - c0[1]) * k),
+            Math.round(c0[2] + (c1[2] - c0[2]) * k),
+          ];
+        }
       }
+      return tiles[tiles.length - 1][1];
+    };
+
+    const buildAtlases = () => {
+      tileAtlas = document.createElement('canvas');
+      tileAtlas.width = RAMP.length * CELL;
+      tileAtlas.height = 3 * TILE_BUCKETS * CELL;
+      const tileCtx = tileAtlas.getContext('2d');
+      if (!tileCtx) return;
+
+      tileCtx.font = `500 12px "JetBrains Mono Variable", "JetBrains Mono", monospace`;
+      tileCtx.textAlign = 'center';
+      tileCtx.textBaseline = 'middle';
+
+      for (let ink = 0; ink < 3; ink++) {
+        for (let bucket = 0; bucket < TILE_BUCKETS; bucket++) {
+          const color = tileColor((bucket + 0.5) / TILE_BUCKETS);
+          for (let glyph = 0; glyph < RAMP.length; glyph++) {
+            const x = glyph * CELL;
+            const y = (ink * TILE_BUCKETS + bucket) * CELL;
+            tileCtx.fillStyle = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+            tileCtx.fillRect(x, y, CELL - GAP, CELL - GAP);
+            if (!RAMP[glyph].trim()) continue;
+            tileCtx.fillStyle = glyphs[ink];
+            tileCtx.fillText(RAMP[glyph], x + (CELL - GAP) / 2, y + (CELL - GAP) / 2);
+          }
+        }
+      }
+
+      glyphAtlas = document.createElement('canvas');
+      glyphAtlas.width = RAMP.length * CELL;
+      glyphAtlas.height = 3 * CELL;
+      const glyphCtx = glyphAtlas.getContext('2d');
+      if (!glyphCtx) return;
+
+      glyphCtx.font = `500 12px "JetBrains Mono Variable", "JetBrains Mono", monospace`;
+      glyphCtx.textAlign = 'center';
+      glyphCtx.textBaseline = 'middle';
+
+      for (let ink = 0; ink < 3; ink++) {
+        for (let glyph = 0; glyph < RAMP.length; glyph++) {
+          if (!RAMP[glyph].trim()) continue;
+          glyphCtx.fillStyle = glyphs[ink];
+          glyphCtx.fillText(
+            RAMP[glyph],
+            glyph * CELL + (CELL - GAP) / 2,
+            ink * CELL + (CELL - GAP) / 2,
+          );
+        }
+      }
+    };
+
+    const buildField = () => {
+      const size = cols * rows;
+      sinA = new Float32Array(size);
+      cosA = new Float32Array(size);
+      sinB = new Float32Array(size);
+      cosB = new Float32Array(size);
+      sinC = new Float32Array(size);
+      cosC = new Float32Array(size);
+      noise = new Float32Array(size);
+      hashA = new Float32Array(size);
+      hashB = new Float32Array(size);
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const i = row * cols + col;
+          const x = col * CELL;
+          const y = row * CELL;
+          const a = x / 260 + y / 340;
+          const b = x / 350 - y / 220;
+          const c = y / 110 + x / 470;
+          sinA[i] = Math.sin(a);
+          cosA[i] = Math.cos(a);
+          sinB[i] = Math.sin(b);
+          cosB[i] = Math.cos(b);
+          sinC[i] = Math.sin(c);
+          cosC[i] = Math.cos(c);
+          noise[i] = hashCell(col, row, 0) - 0.5;
+          hashA[i] = hashCell(col, row, 0);
+          hashB[i] = hashCell(col, row, 1);
+        }
+      }
+    };
+
+    const glyphIndex = (b: number, i: number) => {
+      let index = Math.min(RAMP.length - 1, 1 + Math.floor(b * (RAMP.length - 1)));
+      if (index >= 8 && hashA[i] < 0.45) {
+        const shift = hashB[i] < 0.5 ? 1 : -1;
+        index = Math.max(8, Math.min(RAMP.length - 1, index + shift));
+      }
+      return index;
     };
 
     const draw = () => {
       context.clearRect(0, 0, width, height);
-      context.font = `500 ${Math.max(11, Math.round(cell * 0.55))}px "JetBrains Mono Variable", "JetBrains Mono", monospace`;
-      context.textBaseline = 'top';
+      if (!tileAtlas || !glyphAtlas) return;
 
-      const [r, g, b] = accent;
+      const sinP = Math.sin(phase);
+      const cosP = Math.cos(phase);
+      const sin2P = Math.sin(2 * phase);
+      const cos2P = Math.cos(2 * phase);
 
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
-          const noise = hash(col, row);
+          const i = row * cols + col;
           const swell =
-            Math.sin(col * 0.26 + phase) * 0.5 +
-            Math.sin(row * 0.18 - phase * 0.6 + col * 0.05) * 0.35 +
-            Math.sin((col + row) * 0.09 + phase * 0.35) * 0.25;
+            0.46 * (sinA[i] * cosP + cosA[i] * sinP) +
+            0.32 * (sinB[i] * cos2P + cosB[i] * sin2P) +
+            0.17 * (sinC[i] * cosP - cosC[i] * sinP);
+          const v = clamp((swell + 0.95) / 1.9);
 
-          const brightness = 0.1 + Math.max(0, swell) * 0.46 + noise * 0.16;
-          if (brightness < 0.16) continue;
-
-          const glyph = RAMP[Math.min(RAMP.length - 1, Math.floor(brightness * RAMP.length))];
-          if (!glyph.trim()) continue;
-
-          const x = col * cell;
-          const y = row * cell;
-
-          if (brightness > 0.62) {
-            const tileAlpha = (brightness - 0.62) * 0.5;
-            context.fillStyle = `rgba(${r}, ${g}, ${b}, ${tileAlpha.toFixed(3)})`;
-            context.fillRect(x, y, cell - 2, cell - 2);
+          let cursorBoost = 0;
+          if (pointerActive) {
+            const dx = col * CELL + CELL / 2 - pointerX;
+            const dy = row * CELL + CELL / 2 - pointerY;
+            if (Math.abs(dx) < POINTER_RADIUS && Math.abs(dy) < POINTER_RADIUS) {
+              const distanceSq = dx * dx + dy * dy;
+              if (distanceSq < POINTER_RADIUS_SQ) {
+                const falloff = 1 - Math.sqrt(distanceSq) / POINTER_RADIUS;
+                cursorBoost = falloff * falloff * 0.35;
+              }
+            }
           }
 
-          const alpha = (0.05 + brightness * 0.3) * (0.65 + noise * 0.55);
-          context.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-          context.fillText(glyph, x + 2, y);
+          const brightness = clamp(
+            0.02 + 0.8 * v ** 3.6 + noise[i] * 0.12 + cursorBoost,
+          );
+          if (brightness < 0.07) continue;
+
+          const bucket = Math.min(TILE_BUCKETS - 1, Math.floor(brightness * TILE_BUCKETS));
+          const ink = brightness >= 0.6 ? 0 : brightness >= 0.32 ? 1 : 2;
+          const glyph = glyphIndex(brightness, i);
+          const atlas = bucket >= TILE_MIN_BUCKET ? tileAtlas : glyphAtlas;
+          const sourceY =
+            bucket >= TILE_MIN_BUCKET ? (ink * TILE_BUCKETS + bucket) * CELL : ink * CELL;
+
+          context.drawImage(
+            atlas,
+            glyph * CELL,
+            sourceY,
+            CELL,
+            CELL,
+            col * CELL,
+            row * CELL,
+            CELL,
+            CELL,
+          );
         }
       }
     };
@@ -91,9 +281,10 @@
     };
 
     const tick = (now: number) => {
-      if (now - lastFrame >= 1000 / FPS) {
-        phase += ((now - lastFrame) / 1000) * 0.45;
-        lastFrame = now;
+      if (now - lastDraw >= FRAME_MS) {
+        const delta = (now - lastDraw) / 1000;
+        lastDraw = now;
+        phase += delta * PHASE_SPEED;
         draw();
       }
       frameHandle = requestAnimationFrame(tick);
@@ -102,30 +293,35 @@
     const start = () => {
       clearFrames();
       if (reducedMotion.matches || document.hidden) {
-        phase = 1.4;
         draw();
         return;
       }
-      lastFrame = performance.now();
+      lastDraw = performance.now();
       frameHandle = requestAnimationFrame(tick);
     };
 
+    const prepare = () => {
+      readTheme();
+      buildAtlases();
+      buildField();
+      draw();
+    };
+
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
-      cell = Math.max(CELL, Math.sqrt((width * height) / 6200));
-      cols = Math.ceil(width / cell) + 1;
-      rows = Math.ceil(height / cell) + 1;
+      cols = Math.ceil(width / CELL);
+      rows = Math.ceil(height / CELL);
 
-      target.width = Math.round(width * dpr);
-      target.height = Math.round(height * dpr);
+      // Decorative field: render at CSS resolution instead of paying for a 2x
+      // backing store the reader will never inspect.
+      target.width = width;
+      target.height = height;
       target.style.width = `${width}px`;
       target.style.height = `${height}px`;
-      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      context.setTransform(1, 0, 0, 1, 0, 0);
 
-      readAccent();
-      draw();
+      prepare();
     };
 
     let resizeHandle = 0;
@@ -134,9 +330,27 @@
       resizeHandle = requestAnimationFrame(resize);
     };
 
-    readAccent();
     resize();
     start();
+
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      pointerActive = true;
+    };
+    const onPointerOut = (event: PointerEvent) => {
+      if (!event.relatedTarget) pointerActive = false;
+    };
+
+    if (finePointer.matches) {
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      window.addEventListener('pointerout', onPointerOut, { passive: true });
+      window.addEventListener('blur', () => {
+        pointerActive = false;
+      });
+    }
 
     window.addEventListener('resize', onResize, { passive: true });
     document.addEventListener('visibilitychange', () => {
@@ -146,8 +360,7 @@
     reducedMotion.addEventListener('change', start);
 
     new MutationObserver(() => {
-      readAccent();
-      draw();
+      prepare();
     }).observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
@@ -155,7 +368,6 @@
 
     document.addEventListener('astro:before-swap', clearFrames);
     document.addEventListener('astro:page-load', () => {
-      readAccent();
       resize();
       start();
     });

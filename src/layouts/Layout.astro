@@ -210,7 +210,10 @@ const generatedCss: string = cssLines.join("\n");
   <body class="w-full h-full m-0 bg-transparent text-foreground">
     <AsciiField />
     <div
-      class="relative z-10 mx-auto flex min-h-screen w-full max-w-4xl flex-col border-x border-line bg-background/45 backdrop-blur-[1px]"
+      class:list={[
+        'relative z-10 mx-auto flex min-h-screen w-full max-w-4xl flex-col border-x border-line backdrop-blur-[2px]',
+        pageType === 'article' ? 'bg-background/85' : 'bg-background/50',
+      ]}
     >
       <Header />
       <main class="flex flex-col p-3 sm:py-5 sm:px-6 md:py-10">
