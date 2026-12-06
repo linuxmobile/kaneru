@@ -2,10 +2,12 @@
 import IconMoon from "~/icons/moon.svg";
 import IconSun from "~/icons/sun.svg";
 import IconSunMoon from "~/icons/sun-moon.svg";
+import { getLangFromUrl, useTranslations } from "~/i18n/ui";
 import siteConfig from "~/site.config";
 
 const lightTheme = siteConfig.themes.include[0];
 const darkTheme = siteConfig.themes.include[1];
+const t = useTranslations(getLangFromUrl(Astro.url));
 ---
 
 <button
@@ -13,7 +15,7 @@ const darkTheme = siteConfig.themes.include[1];
   class="block ml-auto"
   data-light={lightTheme}
   data-dark={darkTheme}
-  aria-label="DarkMode Toggle"
+  aria-label={t("header.toggleTheme")}
 >
   <IconSun id="icon-light" class="hidden size-5 text-accent/70 transition-colors hover:text-accent" />
   <IconMoon id="icon-dark" class="hidden size-5 text-accent/70 transition-colors hover:text-accent" />

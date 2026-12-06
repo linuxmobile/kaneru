@@ -1,4 +1,6 @@
 ---
+translationKey: "zig-error-handling-is-awesome"
+lang: en
 title: "Zig error handling is awesome"
 published: 2025-12-02
 draft: false

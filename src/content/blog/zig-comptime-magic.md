@@ -1,4 +1,6 @@
 ---
+translationKey: "zig-comptime-magic"
+lang: en
 title: "Zig comptime"
 published: 2025-12-08
 draft: false

@@ -6,6 +6,7 @@ import IconLinkedin from "~/icons/linkedin.svg";
 import IconMastodon from "~/icons/mastodon.svg";
 import IconRss from "~/icons/rss.svg";
 import IconTwitter from "~/icons/twitter.svg";
+import { getLangFromUrl, localizePath } from "~/i18n/ui";
 import type { SocialLinks } from "~/types";
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 }
 
 const { socialLinks } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
 ---
 
 <div class="flex w-fit gap-x-2 px-2 max-w-md items-center justify-between">
@@ -96,7 +98,7 @@ const { socialLinks } = Astro.props;
   }
   {
     socialLinks.rss && (
-      <a href="/rss.xml" class="social-link">
+      <a href={localizePath("/rss.xml", lang)} class="social-link">
         <span class="sr-only">RSS</span>
         <IconRss class="size-5" />
       </a>

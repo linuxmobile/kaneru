@@ -1,4 +1,6 @@
 ---
+translationKey: "intalacion-archlinux"
+lang: en
 title: "Archlinux Installation Guide: Step by Step"
 description: "How I install Arch Linux from the ISO to a working system."
 tags: [Linux]

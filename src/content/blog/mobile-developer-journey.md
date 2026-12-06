@@ -1,4 +1,6 @@
 ---
+translationKey: "mobile-developer-journey"
+lang: en
 title: "Working as a mobile developer in robotics, remotely"
 description: "What it's like to build React Native interfaces for robots you never see in person."
 draft: false

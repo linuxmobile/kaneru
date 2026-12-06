@@ -1,4 +1,6 @@
 ---
+translationKey: "flakes-homemanager-devshells-en-nix"
+lang: en
 title: "Nix flakes, home-manager and devshells in practice"
 description: "How flakes, home-manager and devshells solve the 'works on my machine' problem."
 tags: [Linux, DevOps, Development]
@@ -10,7 +12,7 @@ Nix is a package manager, but calling it that undersells it. It solves the "work
 
 NixOS applies the same idea to the whole system. You describe what you want in a config file, and the system matches it. No drift, no half-applied updates.
 
-That sounds abstract until you use it. Here's how the three pieces fit together.
+The three pieces fit together like this.
 
 ## Flakes
 
@@ -62,7 +64,7 @@ Here's a Rust and Leptos devshell:
 }
 ```
 
-That environment is identical whether you're in Buenos Aires, Barcelona or Bangkok. Not "similar". Identical.
+That environment is identical whether you're in Buenos Aires, Barcelona or Bangkok.
 
 The useful part is sharing it. Instead of writing setup docs that go stale, you point people at the flake:
 

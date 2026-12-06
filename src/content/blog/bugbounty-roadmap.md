@@ -1,4 +1,6 @@
 ---
+translationKey: "bugbounty-roadmap"
+lang: en
 title: "Bug bounty in 2025: what I'd tell a beginner"
 description: "The expectations, tools, method and money side of bug bounty hunting, without the YouTube fantasy."
 tags: [Programming]
@@ -26,11 +28,11 @@ You need to know HTML, CSS and JavaScript better than most frontend developers. 
 
 WebAssembly and Web Components are attack surfaces most people ignore. They're worth the time because the bounties are higher and the competition is thinner.
 
-Networking matters too. You should be able to craft an HTTP request smuggling payload by hand, not just run a tool. Know how reverse proxies can be abused, how DNS rebinding works, where WebSockets break. HTTP/3 opened vectors that the tools haven't caught up with, which means manual testing still pays. Learn Wireshark. Raw traffic shows things scanners miss.
+Networking matters too. You should be able to craft an HTTP request smuggling payload by hand. Running a scanner is not enough. Know how reverse proxies can be abused, how DNS rebinding works, where WebSockets break. HTTP/3 opened vectors that the tools haven't caught up with, which means manual testing still pays. Learn Wireshark. Raw traffic shows things scanners miss.
 
 Then code. Rust, Go and Python are the useful ones. You need to read Rust well enough to see when memory safety has been broken, and Go well enough to spot a race condition. More importantly, you need to write your own tooling. Everyone runs the public scanners and finds the same bugs. The people earning consistently write scripts for the target in front of them.
 
-For learning, skip most YouTube channels. Read conference papers from CCS and USENIX, GitHub security advisories, disclosed HackerOne and Bugcrowd reports. Study the methodology, not just the bug. PortSwigger's Web Security Academy is still good. RealWorld CTF challenges are closer to real applications. Small Discord communities are better than large ones, because people talk about what they're using now instead of what worked three years ago.
+For learning, skip most YouTube channels. Read conference papers from CCS and USENIX, GitHub security advisories, disclosed HackerOne and Bugcrowd reports. Study the methodology behind the bug. PortSwigger's Web Security Academy is still good. RealWorld CTF challenges are closer to real applications. Small Discord communities are better than large ones, because people talk about what they're using now instead of what worked three years ago.
 
 ## Tools
 

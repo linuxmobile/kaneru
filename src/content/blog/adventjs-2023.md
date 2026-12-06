@@ -1,4 +1,6 @@
 ---
+translationKey: "adventjs-2023"
+lang: en
 title: "Solutions for AdventJS 2023 by @Midudev"
 description: "I explain how to apply JavaScript logic to solve Katas. Solving AdventJS 2023."
 tags: [Javascript]

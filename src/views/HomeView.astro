@@ -1,0 +1,88 @@
+---
+import { getCollection, render } from "astro:content";
+import BlockHeader from "~/components/BlockHeader.astro";
+import HomeBanner from "~/components/HomeBanner.astro";
+import Pagination from "~/components/Pagination.astro";
+import PostPreview from "~/components/PostPreview.astro";
+import SeriesSection from "~/components/SeriesSection.astro";
+import TagsSection from "~/components/TagsSection.astro";
+import { defaultLang, localizePath, useTranslations, type Lang } from "~/i18n/ui";
+import Layout from "~/layouts/Layout.astro";
+import siteConfig from "~/site.config";
+import { getSortedPosts } from "~/utils";
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const localizedHome = await getCollection("home", ({ data }) => data.lang === lang);
+const fallbackHome = await getCollection("home", ({ data }) => data.lang === defaultLang);
+const homeEntry = localizedHome[0] ?? fallbackHome[0];
+let HomeContent;
+let githubCalendar: string | undefined;
+if (homeEntry) {
+	const { Content } = await render(homeEntry);
+	HomeContent = Content;
+	githubCalendar = homeEntry.data.githubCalendar;
+}
+const sortedPosts = await getSortedPosts(lang);
+const postsHaveTags = sortedPosts.some((post) => post.data.tags && post.data.tags.length > 0);
+const postsHaveSeries = sortedPosts.some((post) => post.data.series);
+---
+
+<Layout lang={lang}>
+  {
+    HomeContent && (
+      <HomeBanner
+        jpTitle="カーネル"
+        title="Kaneru"
+        githubCalendar={githubCalendar}
+        readmeLabel={t("home.readme")}
+        profileLabel={t("home.profile")}
+      >
+        <HomeContent />
+      </HomeBanner>
+    )
+  }
+  {
+    postsHaveSeries && (
+      <BlockHeader jpTitle="シリーズ" title={t("home.series")}>
+        <SeriesSection posts={sortedPosts} />
+      </BlockHeader>
+    )
+  }
+  {
+    postsHaveTags && (
+      <BlockHeader jpTitle="タグ" title={t("home.tags")}>
+        <TagsSection posts={sortedPosts} />
+      </BlockHeader>
+    )
+  }
+  {
+    sortedPosts.length > 0 && (
+      <BlockHeader jpTitle="最新" title={t("home.latest")}>
+        <div>
+          {sortedPosts
+            .reverse()
+            .slice(0, Math.floor(siteConfig.pageSize / 2))
+            .map((post) => (
+              <PostPreview post={post} />
+            ))}
+          <Pagination
+            nextLink={localizePath("/blog", lang)}
+            nextText={t("home.articles")}
+          />
+        </div>
+      </BlockHeader>
+    )
+  }
+</Layout>
+
+<style is:global>
+  a.heading-anchor {
+    display: none !important;
+  }
+</style>

@@ -1,4 +1,6 @@
 ---
+translationKey: "opinion-sobre-nucba-2"
+lang: es
 title: "Mi desilusión con Nucba: por qué dejé el bootcamp. Parte Dos"
 description: "Por qué abandoné Nucba: lo que no me gustó del bootcamp de fullstack. Una crítica constructiva y útil para futuros estudiantes."
 published: 2023-04-19

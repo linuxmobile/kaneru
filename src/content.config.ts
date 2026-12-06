@@ -9,6 +9,8 @@ const blogCollection = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      lang: z.enum(["en", "es"]).optional().default("en"),
+      translationKey: z.string().optional(),
       published: z.coerce.date(),
       // updated: z.coerce.date().optional(),
       draft: z.boolean().optional().default(false),
@@ -27,9 +29,10 @@ const blogCollection = defineCollection({
 });
 
 const homeCollection = defineCollection({
-  loader: glob({ pattern: ["home.md", "home.mdx"], base: "./src/content" }),
+  loader: glob({ pattern: ["home.md", "home.mdx", "home.*.md", "home.*.mdx"], base: "./src/content" }),
   schema: ({ image }) =>
     z.object({
+      lang: z.enum(["en", "es"]).optional().default("en"),
       avatarImage: z
         .object({
           src: image(),
@@ -42,11 +45,12 @@ const homeCollection = defineCollection({
 
 const addendumCollection = defineCollection({
   loader: glob({
-    pattern: ["addendum.md", "addendum.mdx"],
+    pattern: ["addendum.md", "addendum.mdx", "addendum.*.md", "addendum.*.mdx"],
     base: "./src/content",
   }),
   schema: ({ image }) =>
     z.object({
+      lang: z.enum(["en", "es"]).optional().default("en"),
       avatarImage: z
         .object({
           src: image(),

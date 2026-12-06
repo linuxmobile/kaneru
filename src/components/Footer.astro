@@ -1,7 +1,10 @@
 ---
 import SocialLinks from "~/components/SocialLinks.astro";
+import { getLangFromUrl, useTranslations } from "~/i18n/ui";
 import siteConfig from "~/site.config";
 
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
 const ribbon = " .'`:;!toS%X8#@".repeat(10);
 ---
 
@@ -19,11 +22,11 @@ const ribbon = " .'`:;!toS%X8#@".repeat(10);
   >
     <div class="flex items-center gap-2">
       <span class="text-accent">©</span>
-      <span>not really copyrighted, but we pretend</span>
+      <span>{t("footer.copyright")}</span>
     </div>
     <div class="flex items-center gap-4">
       <span class="hidden items-center gap-1.5 uppercase tracking-[0.2em] sm:flex">
-        <span class="status-dot"></span> eof
+        <span class="status-dot"></span> {t("footer.eof")}
       </span>
       {siteConfig.socialLinks && <SocialLinks socialLinks={siteConfig.socialLinks} />}
     </div>

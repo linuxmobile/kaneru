@@ -1,0 +1,52 @@
+---
+import BlockHeader from "~/components/BlockHeader.astro";
+import HomeBanner from "~/components/HomeBanner.astro";
+import Pagination from "~/components/Pagination.astro";
+import PostPreview from "~/components/PostPreview.astro";
+import { localizePath, useTranslations, type Lang } from "~/i18n/ui";
+import Layout from "~/layouts/Layout.astro";
+import siteConfig from "~/site.config";
+import { getSortedPosts } from "~/utils";
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const sortedPosts = await getSortedPosts(lang);
+const intro = lang === "es" ? "Soy linuxmobile" : "I'm linuxmobile";
+---
+
+<Layout lang={lang} title={t("about.title")}>
+  <section class="my-6 flex flex-col gap-y-3">
+    <HomeBanner
+      jpTitle="私について"
+      title={t("about.title")}
+      readmeLabel={t("home.readme")}
+      profileLabel={t("home.profile")}
+    />
+    <BlockHeader jpTitle="私は誰ですか？" title={t("about.who")}>
+      <div class="px-4 py-6">
+        <div class:list={['max-w-full leading-6 flex flex-col gap-y-3 text-foreground/85']}>
+          <p class="flex">{intro}</p>
+        </div>
+      </div>
+    </BlockHeader>
+  </section>
+  {
+    sortedPosts.length > 0 && (
+      <BlockHeader jpTitle="最新の投稿" title={t("about.latest")}>
+        <div>
+          {sortedPosts
+            .reverse()
+            .slice(0, Math.floor(siteConfig.pageSize / 2))
+            .map((post, index) => (
+              <PostPreview post={post} index={index} totalCount={sortedPosts.length} />
+            ))}
+          <Pagination nextLink={localizePath("/blog", lang)} nextText={t("home.articles")} />
+        </div>
+      </BlockHeader>
+    )
+  }
+</Layout>

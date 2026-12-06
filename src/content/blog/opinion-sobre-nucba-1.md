@@ -1,4 +1,6 @@
 ---
+translationKey: "opinion-sobre-nucba-1"
+lang: es
 title: "Mi experiencia en NUCBA: una opinión personal (Parte 1)"
 description: "Mi opinión sobre NUCBA, parte 1: cómo llegué, qué esperaba y qué pasó en el primer módulo."
 tags: [Frontend]
@@ -57,7 +59,7 @@ hay hate y probablemente dicen la verdad.
 
 Hasta este punto estaba que me cagaba del susto, porque los precios de
 **Coderhouse** y **soyhenry** no son baratos. Así que no sabía bien que hacer.
-Pero dije **fué, sale $xxxxx ARS, no pierdo tanta plata. De última, si no me
+Pero dije **fue, sale $xxxxx ARS, no pierdo tanta plata. De última, si no me
 gusta dejo y listo.**
 
 **Así que fui a revisar la página, ¡una vez más!.**
@@ -68,7 +70,7 @@ gusta dejo y listo.**
 
 ![](https://i.imgur.com/VCocWis.png)
 
-Cuando ví la web por primera vez, pensé **"Esta web está brutal, ¡si enseñan a
+Cuando vi la web por primera vez, pensé **"Esta web está brutal, ¡si enseñan a
 hacer esto me alcanza!"**.
 
 Enseñan el **stack MERN**, algo que está **muy de moda**. Significa
@@ -76,9 +78,9 @@ Enseñan el **stack MERN**, algo que está **muy de moda**. Significa
 muchas personas, **que quizá quieren algo más exclusivo o que esté más
 demandado**, esto era lo que yo estaba buscando.
 
-**Mi intensión, en un principio, es aportar a la comunidad **OpenSource**, y
+**Mi intención, en un principio, es aportar a la comunidad *OpenSource*, y
 poder crear aplicaciones para **linux**. Quizá no son los lenguajes más
-recomendados para linux, pero a mi me sirven e interesan.**
+recomendados para Linux, pero a mí me sirven e interesan.**
 
 ![](https://i.imgur.com/SfhImeu.png)
 

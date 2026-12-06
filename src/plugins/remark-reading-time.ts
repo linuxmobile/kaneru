@@ -10,6 +10,8 @@ const remarkReadingTime: RemarkPlugin = (_options?) => {
       // readingTime.text will give us minutes read as a friendly string,
       // i.e. "3 min read"
       data.astro.frontmatter.minutesRead = readingTime.text;
+      // The number lets components phrase the label in the page's language.
+      data.astro.frontmatter.minutes = Math.max(1, Math.round(readingTime.minutes));
     }
   };
 };

@@ -28,6 +28,13 @@ import siteConfig from "./src/site.config";
 export default defineConfig({
   site: siteConfig.site,
   trailingSlash: siteConfig.trailingSlashes ? "always" : "never",
+  i18n: {
+    defaultLocale: "en",
+    locales: ["en", "es"],
+    routing: {
+      prefixDefaultLocale: false,
+    },
+  },
   prefetch: true,
   markdown: {
     processor: unified({
@@ -67,7 +74,15 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   integrations: [
-    sitemap(),
+    sitemap({
+      i18n: {
+        defaultLocale: "en",
+        locales: {
+          en: "en",
+          es: "es",
+        },
+      },
+    }),
     expressiveCode({
       styleOverrides: {
         borderRadius: "0",

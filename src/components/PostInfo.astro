@@ -1,5 +1,6 @@
 ---
 import { type CollectionEntry, render } from "astro:content";
+import { getLangFromUrl, useTranslations } from "~/i18n/ui";
 import type { Collation } from "~/types";
 import { dateString, SeriesGroup } from "~/utils";
 
@@ -9,14 +10,16 @@ interface Props {
 }
 
 const { post, class: className } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
 const { remarkPluginFrontmatter } = await render(post);
-const { minutesRead } = remarkPluginFrontmatter;
+const minutes = remarkPluginFrontmatter.minutes as number | undefined;
 const seriesFrontmatter = post.data.series;
 let series: Collation<"blog"> | undefined;
 let seriesPostNumber: number | undefined;
 let seriesTotal: number | undefined;
 if (seriesFrontmatter) {
-	const seriesGroup = await SeriesGroup.build();
+	const seriesGroup = await SeriesGroup.build(undefined, lang);
 	series = seriesGroup.match(seriesFrontmatter);
 	if (!series) {
 		// This should never happen if the series data is correct
@@ -53,10 +56,10 @@ if (seriesFrontmatter) {
         )
       }
       {
-        minutesRead && (
+        minutes && (
           <>
             <span class="text-muted/50">/</span>
-            <span>{minutesRead}</span>
+            <span>{t("post.minRead", { minutes })}</span>
           </>
         )
       }

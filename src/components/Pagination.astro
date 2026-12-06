@@ -1,6 +1,7 @@
 ---
 import IconChevronsLeft from "~/icons/chevrons-left.svg";
 import IconChevronsRight from "~/icons/chevrons-right.svg";
+import { getLangFromUrl, useTranslations } from "~/i18n/ui";
 
 interface Props {
 	prevLink?: string;
@@ -10,6 +11,7 @@ interface Props {
 }
 
 const { prevLink, prevText, nextLink, nextText } = Astro.props;
+const t = useTranslations(getLangFromUrl(Astro.url));
 ---
 
 <div class="my-5 flex flex-row flex-wrap justify-end gap-3 px-4">
@@ -17,7 +19,7 @@ const { prevLink, prevText, nextLink, nextText } = Astro.props;
     prevLink && (
       <a
         href={prevLink}
-        aria-label="Previous Page"
+        aria-label={t("blog.newer")}
         class="button group/pager w-full flex-row items-center justify-center !pr-3.5 sm:w-min"
       >
         <IconChevronsLeft class="mr-2 size-4 -translate-x-0 transition-transform group-hover/pager:-translate-x-0.5" />
@@ -29,7 +31,7 @@ const { prevLink, prevText, nextLink, nextText } = Astro.props;
     nextLink && (
       <a
         href={nextLink}
-        aria-label="Next Page"
+        aria-label={t("blog.older")}
         class:list={[
           'button group/pager w-full flex-row items-center justify-center !pl-3.5 sm:w-min',
           prevLink && 'ml-auto',

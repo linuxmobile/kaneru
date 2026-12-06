@@ -1,4 +1,6 @@
 ---
+translationKey: "discord-vercel-twitter-was-hacked"
+lang: en
 title: "The Mintlify supply chain attack"
 description: "How three researchers found an RCE and two XSS bugs in Mintlify's documentation platform."
 draft: false
@@ -8,7 +10,7 @@ published: 2025-12-22
 
 In late 2025, xyzeva, hackermon and MDL found a set of vulnerabilities in Mintlify, the documentation platform used by Discord, Twitter, Vercel and Cursor. The serious one was remote code execution on Mintlify's servers. The rest let them run JavaScript on customer domains.
 
-Here's how the bugs worked.
+The bugs worked like this.
 
 ## What Mintlify does
 

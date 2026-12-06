@@ -33,6 +33,10 @@ const config: SiteConfig = {
       url: "/blog",
     },
     {
+      name: "About",
+      url: "/about",
+    },
+    {
       name: "GitHub",
       url: "https://github.com/linuxmobile/kaneru",
       external: true,

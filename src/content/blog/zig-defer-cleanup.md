@@ -1,4 +1,6 @@
 ---
+translationKey: "zig-defer-cleanup"
+lang: en
 title: "Zig defer"
 published: 2025-12-14
 draft: false

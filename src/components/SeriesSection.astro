@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { getLangFromUrl } from "~/i18n/ui";
 import { SeriesGroup } from "~/utils";
 
 interface Props {
@@ -8,7 +9,7 @@ interface Props {
 
 const { posts } = Astro.props;
 
-const seriesGroup = await SeriesGroup.build(posts);
+const seriesGroup = await SeriesGroup.build(posts, getLangFromUrl(Astro.url));
 ---
 
 <ul class="my-5 flex flex-wrap gap-2 px-4 text-xs">

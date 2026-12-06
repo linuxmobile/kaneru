@@ -1,14 +1,17 @@
 ---
 import GitHubActivityCalendar from '~/components/GitHubActivityCalendar.astro'
+import { stripLocale } from '~/i18n/ui'
 
-const isAboutPage = Astro.url.pathname !== "/about";
+const showSlot = stripLocale(Astro.url.pathname) !== "/about";
 
 interface Props {
   githubCalendar?: string,
   jpTitle?: string,
   title?: string,
+  readmeLabel?: string,
+  profileLabel?: string,
 }
-const { jpTitle, title, githubCalendar } = Astro.props
+const { jpTitle, title, githubCalendar, readmeLabel = "README", profileLabel = "PROFILE" } = Astro.props
 
 ---
 
@@ -21,7 +24,7 @@ const { jpTitle, title, githubCalendar } = Astro.props
     <p class="panel-label text-muted">
       <span class="text-accent">00</span>
       <span class="h-3 w-px bg-line"></span>
-      <span>README</span>
+      <span>{readmeLabel}</span>
       <span class="status-dot ml-1"></span>
     </p>
     <h1 class="mt-3 font-title text-5xl leading-none tracking-tight text-accent sm:text-7xl">
@@ -29,12 +32,12 @@ const { jpTitle, title, githubCalendar } = Astro.props
     </h1>
   </div>
   {
-    isAboutPage && (
+    showSlot && (
       <div class="relative mt-8">
         <div class="panel-label mb-3 border-b border-line/70 pb-2">
           <span class="text-accent">//</span>
           <span class="h-3 w-px bg-line"></span>
-          <span>PROFILE</span>
+          <span>{profileLabel}</span>
         </div>
         <div class="max-w-full leading-6 text-foreground/85">
           <slot />

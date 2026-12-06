@@ -1,43 +1,69 @@
 ---
+import LanguageSwitch from "~/components/LanguageSwitch.astro";
 import LightDarkAutoButton from "~/components/LightDarkAutoButton.astro";
 import NavLink from "~/components/NavLink.astro";
 import Search from "~/components/Search.astro";
 import SelectTheme from "~/components/SelectTheme.astro";
+import {
+  getLangFromUrl,
+  localizePath,
+  stripLocale,
+  useTranslations,
+} from "~/i18n/ui";
 import siteConfig from "~/site.config";
 
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
 const lightDarkAutoTheme = siteConfig.themes.mode === "light-dark-auto";
 const selectTheme =
-	siteConfig.themes.mode === "select" && siteConfig.themes.include.length > 1;
+  siteConfig.themes.mode === "select" && siteConfig.themes.include.length > 1;
 
-const currentPath = Astro.url.pathname;
+const barePath = stripLocale(Astro.url.pathname);
 const isActive = (url: string) =>
-	url === "/" ? currentPath === "/" : currentPath === url || currentPath.startsWith(`${url}/`);
+  url === "/" ? barePath === "/" : barePath === url || barePath.startsWith(`${url}/`);
+const navLinks = siteConfig.navLinks.map((link) => ({
+  ...link,
+  url: link.external ? link.url : localizePath(link.url, lang),
+  name:
+    link.url === "/"
+      ? t("nav.home")
+      : link.url === "/blog"
+        ? t("nav.blog")
+        : link.url === "/about"
+          ? t("nav.about")
+          : link.name,
+}));
 const ribbon = " .'`:;!toS%X8#@".repeat(8);
 ---
 
 <header class="sticky top-0 z-40 border-b border-line bg-background/85 backdrop-blur-md">
   <div class="h-px w-full bg-gradient-to-r from-transparent via-accent/70 to-transparent"></div>
   <div class="flex h-11 items-center justify-between gap-3 px-3 text-xs sm:px-4">
-    <a id="logo" href="/" class="group flex min-w-0 items-center gap-2 no-underline">
+    <a
+      id="logo"
+      href={localizePath("/", lang)}
+      class="group flex min-w-0 items-center gap-2 no-underline"
+    >
       <span class="relative flex size-2.5 shrink-0 items-center justify-center" aria-hidden="true">
         <span class="absolute inset-0 border border-accent/40"></span>
         <span class="status-dot"></span>
       </span>
       <span class="font-mono tracking-[0.22em] text-accent">KANERU</span>
       <span class="ascii-caret hidden truncate font-mono text-[11px] text-muted sm:inline"
-        >~{currentPath}</span
+        >~{Astro.url.pathname}</span
       >
     </a>
     <div class="flex items-center gap-2.5 sm:gap-3">
+      <LanguageSwitch />
       <Search trailingSlashes={siteConfig.trailingSlashes} />
       {lightDarkAutoTheme && <LightDarkAutoButton />}
       {selectTheme && <SelectTheme />}
       <span
         class="hidden items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted md:flex"
       >
-        <span class="status-dot"></span> online
+        <span class="status-dot"></span> {t("header.online")}
       </span>
-      <nav id="nav-mobile" aria-label="Menu" class="sm:hidden">
+      <nav id="nav-mobile" aria-label={t("header.menu")} class="sm:hidden">
         <button
           id="nav-mobile-button"
           class="flex size-7 items-center justify-center border border-line bg-panel text-accent"
@@ -52,9 +78,9 @@ const ribbon = " .'`:;!toS%X8#@".repeat(8);
           class="invisible absolute right-2 top-11 z-50 m-0 flex w-44 flex-col gap-1 border border-line bg-background/95 p-2 font-mono text-xs shadow-lg backdrop-blur-md [&_a]:w-full [&_a]:py-1"
         >
           {
-            siteConfig.navLinks.map((link) => (
+            navLinks.map((link) => (
               <li class="p-1" aria-expanded="false">
-                <NavLink link={link} active={isActive(link.url)} />
+                <NavLink link={link} active={isActive(stripLocale(link.url))} />
               </li>
             ))
           }
@@ -63,15 +89,15 @@ const ribbon = " .'`:;!toS%X8#@".repeat(8);
     </div>
   </div>
   <nav
-    aria-label="Menu"
+    aria-label={t("header.menu")}
     class="hidden items-center gap-5 border-t border-line/60 px-4 py-1.5 font-mono text-[11px] sm:flex"
   >
-    <span class="text-muted/60">PATH</span>
+    <span class="text-muted/60">{t("header.path")}</span>
     {
-      siteConfig.navLinks.map((link, index) => (
+      navLinks.map((link, index) => (
         <span class="flex items-baseline gap-1.5">
           <span class="text-muted/50">{String(index + 1).padStart(2, "0")}</span>
-          <NavLink link={link} active={isActive(link.url)} />
+          <NavLink link={link} active={isActive(stripLocale(link.url))} />
         </span>
       ))
     }

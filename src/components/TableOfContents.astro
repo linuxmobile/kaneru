@@ -1,12 +1,14 @@
 ---
 import type { MarkdownHeading } from "astro";
 import TOCHeading from "~/components/TableOfContentsHeading.astro";
+import { getLangFromUrl, useTranslations } from "~/i18n/ui";
 
 interface Props {
 	headings: MarkdownHeading[];
 }
 
 const { headings } = Astro.props;
+const t = useTranslations(getLangFromUrl(Astro.url));
 
 const filteredHeadings = headings.filter(
 	({ depth }) => depth >= 2 && depth <= 3,
@@ -19,7 +21,7 @@ const filteredHeadings = headings.filter(
 >
   <summary
     class="list-none marker:hidden marker:content-[''] before:content-['>'] before:text-accent before:font-semibold before:absolute before:left-3 cursor-pointer"
-    >Table of Contents</summary
+    >{t("post.tableOfContents")}</summary
   >
   <nav class="w-full text-sm xl:-ml-1">
     <ul class="mt-4 flex flex-col max-w-full">

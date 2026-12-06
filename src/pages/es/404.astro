@@ -1,0 +1,16 @@
+---
+import { useTranslations } from "~/i18n/ui";
+import Layout from "~/layouts/Layout.astro";
+
+const t = useTranslations("es");
+---
+
+<Layout lang="es">
+  <div class="flex flex-1 flex-col items-center justify-center py-24 font-mono">
+    <p class="ascii-caret text-6xl font-semibold tracking-[0.15em] text-accent">404</p>
+    <p class="mt-4 border border-line bg-panel/60 px-3 py-1.5 text-[10px] uppercase tracking-[0.3em] text-muted">
+      {t("notFound.message")}
+    </p>
+    <a href="/es" class="button mt-6 !text-xs">{t("notFound.home")}</a>
+  </div>
+</Layout>

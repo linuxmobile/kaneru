@@ -1,18 +1,20 @@
 ---
+translationKey: "todolist-js-nucba"
+lang: es
 title: "Domina JavaScript con este Todolist"
 description: "Cómo hicimos un Todolist con HTML, CSS y JavaScript en Nucba, paso por paso."
 tags: [Javascript]
 published: 2022-10-19
 ---
 
-** Esta semana comenzamos a aplicar lo básico de **Javascript** en el bootcamp
-de NUCBA. Estamos haciendo un ToDoList con HTML + CSS + JS. **
+**Esta semana comenzamos a aplicar lo básico de JavaScript en el bootcamp
+de NUCBA. Estamos haciendo un ToDoList con HTML + CSS + JS.**
 
 ![Ejemplo](https://i.imgur.com/lba4Wfq.png)
 
-** Nucba nos brindó un ejemplo, y me gustaría escribir el proceso que seguimos.
-¡De paso, me queda a mi como recordatorio y me sirve para aprender y procesar lo
-aprendido! **
+**Nucba nos brindó un ejemplo, y me gustaría escribir el proceso que seguimos.
+¡De paso, me queda a mí como recordatorio y me sirve para aprender y procesar lo
+aprendido!**
 
 ## Este es el HTML:
 
@@ -20,8 +22,8 @@ aprendido! **
 
 ## Analizando el HTML:
 
-** Para empezar, lo mejor es analizar el HTML que nos ofrecieron, e ir
-"despedazándolo" por partes. **
+**Para empezar, lo mejor es analizar el HTML que nos ofrecieron, e ir
+"despedazándolo" por partes.**
 
 - Tenemos un `<form></form>`.
 - Un `<input>`.
@@ -83,7 +85,7 @@ const renderTasksList = (todoList) => {
 ```
 
 🔅 Creamos una función para que el botón para borrar las listas aparezca o
-desaparezca dependiendo de si hay contenido o no, utilizando **lenght **.
+desaparezca dependiendo de si hay contenido o no, utilizando **length**.
 
 ```js
 // .length recorre taskList y si no hay nada
@@ -181,8 +183,8 @@ init();
 
 ## Conclusión y tips
 
-**Info**: Para comprender un poco más, esto no es exactamente un tutorial. Sino
-más bien un TIL (today i learn).
+**Info**: Para comprender un poco más, esto no es exactamente un tutorial. Es
+más bien un TIL (today I learned).
 
-** Para recordar algunas cosas de este **todo**. "**tasks**" es un array con las
-tareas que agregamos. **
+**Para recordar algunas cosas de este *todo*: "tasks" es un array con las
+tareas que agregamos.**

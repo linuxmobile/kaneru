@@ -2,7 +2,10 @@
 import "@pagefind/default-ui/css/ui.css";
 import IconCircleX from "~/icons/circle-x.svg";
 import IconPalette from "~/icons/palette.svg";
+import { getLangFromUrl, useTranslations } from "~/i18n/ui";
 import siteConfig from "~/site.config";
+
+const t = useTranslations(getLangFromUrl(Astro.url));
 
 function kebabToTitleCase(str: string): string {
 	return str
@@ -20,7 +23,7 @@ function kebabToTitleCase(str: string): string {
     disabled
   >
     <IconPalette class="size-5" />
-    <span class="sr-only">Select Theme</span>
+    <span class="sr-only">{t("header.selectTheme")}</span>
   </button>
   <dialog
     aria-label="select-theme"

@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from "astro:content";
+import PageHeader from "~/components/PageHeader.astro";
+import PostList from "~/components/PostList.astro";
+import { useTranslations, type Lang } from "~/i18n/ui";
+import Layout from "~/layouts/Layout.astro";
+
+interface Props {
+	lang: Lang;
+	posts: CollectionEntry<"blog">[];
+	seriesTitle: string;
+}
+
+const { lang, posts, seriesTitle } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<Layout
+  lang={lang}
+  title={`${t("blog.seriesTitle")}: ${seriesTitle}`}
+  description={`${t("blog.seriesDescription")} ${seriesTitle}`}
+>
+  <div class="mt-2 sm:mt-0">
+    <PageHeader titlePieces={[t("blog.seriesTitle").toLowerCase(), seriesTitle]} />
+    <PostList posts={posts} label={`${t("blog.entriesIn")} ${seriesTitle}`} />
+  </div>
+</Layout>

@@ -2,8 +2,9 @@
 import { type CollectionEntry, render } from "astro:content";
 import PostInfo from "~/components/PostInfo.astro";
 import Tags from "~/components/Tags.astro";
+import { getLangFromUrl, stripLocale, useTranslations } from "~/i18n/ui";
 import type { Collation } from "~/types";
-import { TagsGroup, getSortedPosts } from "~/utils";
+import { postPath, postSlug, TagsGroup, getSortedPosts } from "~/utils";
 
 interface Props {
 	post: CollectionEntry<"blog">;
@@ -11,31 +12,35 @@ interface Props {
 }
 
 const { post, articleNumber: userArticleNumber } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
 
-const isNotHome = Astro.url.pathname !== "/";
+const isNotHome = stripLocale(Astro.url.pathname) !== "/";
 
 const { remarkPluginFrontmatter } = await render(post);
 const description =
 	remarkPluginFrontmatter.description || post.data.description;
 let tags: Collation<"blog">[] | undefined;
 if (post.data.tags && post.data.tags.length > 0) {
-	const tagsGroup = await TagsGroup.build();
+	const tagsGroup = await TagsGroup.build(undefined, lang);
 	tags = tagsGroup.matchMany(post.data.tags);
 }
-const samePage = Astro.url.pathname === `/blog/${post.id}`;
-const articleLink = samePage ? `#${post.id}` : `/blog/${post.id}`;
+const slug = postSlug(post);
+const samePage = stripLocale(Astro.url.pathname) === `/blog/${slug}`;
+const articleLink = samePage ? `#${slug}` : postPath(post, lang);
 // On its own page the row is the article header, not a link: no "read" cue, no hover.
 const isEntry = !samePage;
 
 let articleNumber = userArticleNumber;
 if (articleNumber === undefined) {
-	const sortedPosts = await getSortedPosts();
+	const sortedPosts = await getSortedPosts(lang);
 	const index = sortedPosts.findIndex((p) => p.id === post.id);
 	articleNumber = index !== -1 ? index + 1 : 0;
 }
 
 const formattedArticleNumber = String(articleNumber).padStart(2, "0");
 ---
+
 <article data-reveal class="group/post relative w-full border-b border-line/70 last:border-b-0">
   <div
     class:list={[
@@ -82,7 +87,7 @@ const formattedArticleNumber = String(articleNumber).padStart(2, "0");
             <span
               class="hidden shrink-0 font-mono text-[10px] uppercase tracking-[0.2em] text-muted transition-all duration-300 group-hover/post:text-accent sm:block"
               aria-hidden="true">
-              read &rarr;
+              {t("blog.read")} &rarr;
             </span>
           )
         }

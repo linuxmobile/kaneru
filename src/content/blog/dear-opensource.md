@@ -1,4 +1,6 @@
 ---
+translationKey: "dear-opensource"
+lang: en
 title: "Dear open source projects"
 description: "Contributing is hard for reasons that have nothing to do with code."
 tags: [Linux]
@@ -39,7 +41,7 @@ Compare these two:
 + "While this approach is creative, here's why a different pattern might work better in this context..."
 ```
 
-Same information. Very different effect. Kubernetes has contributor experience guidelines for exactly this reason. Sustainable projects have to think about the people, not only the code.
+The information is the same. The effect is very different. Kubernetes has contributor experience guidelines for exactly this reason. Sustainable projects have to think about the people, not only the code.
 
 Learning to separate the criticism from your own worth takes time. It's fine to take a break. It's fine to ask for help. It's fine to pick projects where people are decent to each other.
 

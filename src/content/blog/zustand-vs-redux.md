@@ -1,6 +1,8 @@
 ---
+translationKey: "zustand-vs-redux"
+lang: en
 title: "Zustand vs Redux: which one should you use?"
-description: "Two React state managers, two very different trade-offs. Here's when I'd pick each."
+description: "Two React state managers, two very different trade-offs, and when I'd pick each."
 tags: [React]
 published: 2023-08-11
 ---

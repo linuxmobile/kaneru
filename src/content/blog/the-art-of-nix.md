@@ -1,4 +1,6 @@
 ---
+translationKey: "the-art-of-nix"
+lang: en
 title: "NixOS for developers"
 description: "Declarative config, rollbacks and reproducible dev environments, explained with the config I use."
 draft: false
@@ -120,7 +122,7 @@ The same pattern works for Rust, Go, Haskell, Python and anything else nixpkgs p
 
 ## Flutter and Godot
 
-Flakes aren't only for web stacks. Here's a Flutter environment with the Android SDK and an emulator:
+Flakes work outside web stacks too. This is a Flutter environment with the Android SDK and an emulator:
 
 ```nix title="flake.nix"
 {

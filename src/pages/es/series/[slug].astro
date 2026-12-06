@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths } from "astro";
+import { SeriesGroup } from "~/utils";
+import SeriesView from "~/views/SeriesView.astro";
+
+export const getStaticPaths = (async () => {
+	const seriesGroup = await SeriesGroup.build(undefined, "es");
+	return seriesGroup.collations.map((series) => {
+		return {
+			params: { slug: series.titleSlug },
+			props: { posts: series.entries, seriesTitle: series.title },
+		};
+	});
+}) satisfies GetStaticPaths;
+
+const { posts, seriesTitle } = Astro.props;
+---
+
+<SeriesView lang="es" posts={posts} seriesTitle={seriesTitle} />

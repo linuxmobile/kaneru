@@ -1,0 +1,143 @@
+---
+import { type CollectionEntry, getCollection, render } from "astro:content";
+import DividerText from "~/components/DividerText.astro";
+import GiscusLoader from "~/components/GiscusLoader.astro";
+import PostAddendum from "~/components/PostAddendum.astro";
+import PostPreview from "~/components/PostPreview.astro";
+import ScrollUpButton from "~/components/ScrollUpButton.astro";
+import TableOfContents from "~/components/TableOfContents.astro";
+import ChevronsRight from "~/icons/chevrons-right.svg";
+import { defaultLang, useTranslations, type Lang } from "~/i18n/ui";
+import Layout from "~/layouts/Layout.astro";
+import siteConfig from "~/site.config";
+import type { Collation } from "~/types";
+import {
+  getPostSequenceContext,
+  getSortedPosts,
+  postPath,
+  SeriesGroup,
+  TagsGroup,
+} from "~/utils";
+
+interface Props {
+  lang: Lang;
+  post: CollectionEntry<"blog">;
+  prev?: CollectionEntry<"blog">;
+  next?: CollectionEntry<"blog">;
+}
+
+const { lang, post, prev, next } = Astro.props;
+const t = useTranslations(lang);
+const postData = post.data;
+const { headings, Content: PostContent } = await render(post);
+
+const localizedAddendum = await getCollection("addendum", ({ data }) => data.lang === lang);
+const fallbackAddendum = await getCollection("addendum", ({ data }) => data.lang === defaultLang);
+const addendumEntry = localizedAddendum[0] ?? fallbackAddendum[0];
+let AddendumContent;
+let addendumAvatarImage;
+if (addendumEntry) {
+  const { Content } = await render(addendumEntry);
+  AddendumContent = Content;
+  addendumAvatarImage = addendumEntry.data.avatarImage;
+}
+
+const sortedPosts = await getSortedPosts(lang);
+const reversedSortedPosts = [...sortedPosts].reverse();
+const postIndex = reversedSortedPosts.findIndex((p) => p.id === post.id);
+const globalIndexPrev = prev ? sortedPosts.findIndex((p) => p.id === prev.id) : -1;
+const globalIndexNext = next ? sortedPosts.findIndex((p) => p.id === next.id) : -1;
+const globalTotalCount = sortedPosts.length;
+
+// Get series posts if this post is part of a series
+let series: Collation<"blog"> | undefined;
+let nextPostInSeries: CollectionEntry<"blog"> | undefined;
+if (postData.series) {
+  const seriesGroup = await SeriesGroup.build(sortedPosts, lang);
+  series = seriesGroup.match(postData.series);
+  if (!series) {
+    // This should not happen if series data is correct
+    throw new Error(`Series "${postData.series}" not found`);
+  }
+  const sequenceContext = getPostSequenceContext(post, series.entries);
+  nextPostInSeries = sequenceContext.next;
+}
+const showSeries = series && series.entries.length > 1;
+---
+
+<Layout
+  lang={lang}
+  title={postData.title}
+  description={postData.description}
+  author={postData.author}
+  tags={postData.tags}
+>
+  <article class="max-w-full py-7.5" data-pagefind-body>
+    <PostPreview post={post} index={postIndex} totalCount={globalTotalCount} />
+    <div class="flex flex-col xl:gap-1 2xl:gap-18 xl:flex-row xl:items-start">
+      {postData.toc && headings.length > 0 && <TableOfContents headings={headings} />}
+      <div class="mb-5 xl:min-w-full 2xl:min-w-full prose">
+        <PostContent />
+      </div>
+    </div>
+  </article>
+  {
+    nextPostInSeries && (
+      <a
+        href={postPath(nextPostInSeries, lang)}
+        class="button justify-center -mt-8 mb-8 !whitespace-normal text-center flex gap-2 sm:gap-3 items-center"
+      >
+        <span>{t("blog.nextInSeries")}: {nextPostInSeries.data.title}</span>
+        <ChevronsRight class="size-5 hidden sm:block" />
+      </a>
+    )
+  }
+  {
+    AddendumContent && (
+      <PostAddendum avatarImage={addendumAvatarImage}>
+        <AddendumContent />
+      </PostAddendum>
+    )
+  }
+  {
+    showSeries && series ? (
+      <section>
+        <DividerText text={`${t("blog.seriesTitle")}: ${series.title}`} />
+        {series.entries.map((seriesPost, index) => (
+          <PostPreview
+            post={seriesPost}
+            index={index}
+            totalCount={series.entries.length}
+          />
+        ))}
+      </section>
+    ) : prev || next ? (
+      <section>
+        <DividerText text={t("blog.morePosts")} />
+        {prev && (
+          <PostPreview
+            post={prev}
+            index={globalIndexPrev}
+            totalCount={globalTotalCount}
+          />
+        )}
+        {next && (
+          <PostPreview
+            post={next}
+            index={globalIndexNext}
+            totalCount={globalTotalCount}
+          />
+        )}
+      </section>
+    ) : null
+  }
+  {
+    siteConfig.giscus && (
+      <section>
+        <DividerText text={t("blog.comments")} />
+        <GiscusLoader />
+      </section>
+    )
+  }
+  <ScrollUpButton />
+</Layout>

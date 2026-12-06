@@ -1,5 +1,7 @@
 ---
-title: "Install Artix Linux easily: complete guide in English"
+translationKey: "instalacion-artix"
+lang: en
+title: "Install Artix Linux easily: a complete guide"
 description: "How I install Artix Linux with dinit and UEFI, step by step."
 tags: [Linux]
 published: 2022-05-12

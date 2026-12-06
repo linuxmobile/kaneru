@@ -1,4 +1,6 @@
 ---
+translationKey: "github"
+lang: en
 title: "Setting up Git: tokens and SSH keys"
 description: "How I set up Git with a personal access token and an SSH key."
 tags: [Git]

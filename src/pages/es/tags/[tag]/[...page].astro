@@ -1,0 +1,23 @@
+---
+import type { GetStaticPaths } from "astro";
+import siteConfig from "~/site.config";
+import { TagsGroup } from "~/utils";
+import TagsView from "~/views/TagsView.astro";
+
+// Note: Pagination like '/', '/2', '/3' only works with spread param like [...page]
+export const getStaticPaths = (async ({ paginate }) => {
+	const tagsGroup = await TagsGroup.build(undefined, "es");
+	const pages = tagsGroup.collations.flatMap((tags) => {
+		return paginate(tags.entries.reverse(), {
+			props: { tagTitle: tags.title },
+			params: { tag: tags.titleSlug },
+			pageSize: siteConfig.pageSize,
+		});
+	});
+	return pages;
+}) satisfies GetStaticPaths;
+
+const { page, tagTitle } = Astro.props;
+---
+
+<TagsView lang="es" page={page} tagTitle={tagTitle} />

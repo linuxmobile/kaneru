@@ -1,4 +1,6 @@
 ---
+translationKey: "aprendiendo-js"
+lang: es
 title: "De principiante a fullstack en Nucba: mi experiencia"
 tags: [Javascript]
 draft: false
@@ -12,7 +14,7 @@ Tips / Consejos / Javascript
 
 ## Introducción a JS
 
-🔅 ¿Qué es Javascripts?
+🔅 ¿Qué es JavaScript?
 
     Como una breve introducción, ya que esto no es un tutorial ni una documentación. __Javascript__ es
     lo que le da __"vida"__ a las páginas.

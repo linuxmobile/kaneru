@@ -1,4 +1,6 @@
 ---
+translationKey: "termux-para-frontend"
+lang: es
 title: "Guía para programar en Android con Termux"
 description: "Cómo configuré Termux en una tablet para programar, con los paquetes y ajustes que uso."
 tags: [Terminal]

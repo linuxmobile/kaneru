@@ -6,6 +6,7 @@ import {
 } from "astro-expressive-code";
 import Color from "color";
 import { slug } from "github-slugger";
+import { defaultLang, localizePath, type Lang } from "~/i18n/ui";
 import {
   type Collation,
   type CollationGroup,
@@ -197,14 +198,35 @@ export async function resolveThemeColorStyles(
   return Object.fromEntries(await Promise.all(resolvedThemes)) as ThemesWithColorStyles;
 }
 
-export async function getSortedPosts() {
+export async function getSortedPosts(lang?: Lang) {
   const allPosts = await getCollection("blog", ({ data }) => {
-    return import.meta.env.PROD ? data.draft !== true : true;
+    const isPublished = import.meta.env.PROD ? data.draft !== true : true;
+    return isPublished && (lang ? data.lang === lang : true);
   });
   const sortedPosts = allPosts.sort((a, b) => {
     return a.data.published < b.data.published ? -1 : 1;
   });
   return sortedPosts;
+}
+
+/** The URL slug for a post, without the locale suffix used by translation files. */
+export function postSlug(post: CollectionEntry<"blog">) {
+  return post.data.translationKey ?? post.id.replace(/\.(en|es)$/, "");
+}
+
+/** The localized URL for a post. */
+export function postPath(post: CollectionEntry<"blog">, lang: Lang) {
+  return localizePath(`/blog/${postSlug(post)}`, lang);
+}
+
+/** The post in the other locale, when a translation exists. */
+export async function getPostTranslation(
+  post: CollectionEntry<"blog">,
+  lang: Lang,
+): Promise<CollectionEntry<"blog"> | undefined> {
+  const allPosts = await getCollection("blog");
+  const slug = postSlug(post);
+  return allPosts.find((candidate) => candidate.data.lang === lang && postSlug(candidate) === slug);
 }
 
 abstract class PostsCollationGroup implements CollationGroup<"blog"> {
@@ -270,9 +292,12 @@ export class SeriesGroup extends PostsCollationGroup {
     super(title, url, items);
   }
   // Factory method to create a SeriesGroup instance with async data fetching
-  static async build(blog?: CollectionEntry<"blog">[]): Promise<SeriesGroup> {
-    const sortedPosts = blog || (await getSortedPosts());
-    const seriesGroup = new SeriesGroup("Series", "/series", []);
+  static async build(
+    blog?: CollectionEntry<"blog">[],
+    lang: Lang = defaultLang,
+  ): Promise<SeriesGroup> {
+    const sortedPosts = blog || (await getSortedPosts(lang));
+    const seriesGroup = new SeriesGroup("Series", localizePath("/series", lang), []);
     sortedPosts.forEach((post) => {
       const frontmatterSeries = post.data.series;
       if (frontmatterSeries) {
@@ -290,9 +315,12 @@ export class TagsGroup extends PostsCollationGroup {
   }
 
   // Factory method to create a SeriesGroup instance with async data fetching
-  static async build(blog?: CollectionEntry<"blog">[]): Promise<SeriesGroup> {
-    const sortedPosts = blog || (await getSortedPosts());
-    const tagsGroup = new TagsGroup("Tags", "/tags", []);
+  static async build(
+    blog?: CollectionEntry<"blog">[],
+    lang: Lang = defaultLang,
+  ): Promise<SeriesGroup> {
+    const sortedPosts = blog || (await getSortedPosts(lang));
+    const tagsGroup = new TagsGroup("Tags", localizePath("/tags", lang), []);
     sortedPosts.forEach((post) => {
       const frontmatterTags = post.data.tags || [];
       frontmatterTags.forEach((tag) => {

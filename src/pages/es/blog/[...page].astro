@@ -1,0 +1,16 @@
+---
+import type { GetStaticPaths } from "astro";
+import siteConfig from "~/site.config";
+import { getSortedPosts } from "~/utils";
+import BlogIndexView from "~/views/BlogIndexView.astro";
+
+// Note: Pagination like '/', '/2', '/3' only works with spread param like [...page]
+export const getStaticPaths = (async ({ paginate }) => {
+  const sortedPosts = await getSortedPosts("es");
+  return paginate(sortedPosts.reverse(), { pageSize: siteConfig.pageSize });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+
+<BlogIndexView lang="es" page={page} />

@@ -1,12 +1,10 @@
 ---
 import type { GetStaticPaths } from "astro";
-import PageHeader from "~/components/PageHeader.astro";
-import PostList from "~/components/PostList.astro";
-import Layout from "~/layouts/Layout.astro";
 import { SeriesGroup } from "~/utils";
+import SeriesView from "~/views/SeriesView.astro";
 
 export const getStaticPaths = (async () => {
-	const seriesGroup = await SeriesGroup.build();
+	const seriesGroup = await SeriesGroup.build(undefined, "en");
 	return seriesGroup.collations.map((series) => {
 		return {
 			params: { slug: series.titleSlug },
@@ -18,12 +16,4 @@ export const getStaticPaths = (async () => {
 const { posts, seriesTitle } = Astro.props;
 ---
 
-<Layout
-  title={`Series: ${seriesTitle}`}
-  description={`All posts in the ${seriesTitle} series`}
->
-  <div class="mt-2 sm:mt-0">
-    <PageHeader titlePieces={['series', seriesTitle]} />
-    <PostList posts={posts} label={`entries in ${seriesTitle}`} />
-  </div>
-</Layout>
+<SeriesView lang="en" posts={posts} seriesTitle={seriesTitle} />

@@ -1,0 +1,33 @@
+---
+import type { CollectionEntry } from "astro:content";
+import type { Page } from "astro";
+import PageHeader from "~/components/PageHeader.astro";
+import PostList from "~/components/PostList.astro";
+import { useTranslations, type Lang } from "~/i18n/ui";
+import Layout from "~/layouts/Layout.astro";
+
+interface Props {
+	lang: Lang;
+	page: Page<CollectionEntry<"blog">>;
+}
+
+const { lang, page } = Astro.props;
+const t = useTranslations(lang);
+const pageTitle = `${t("blog.archive")}${page.currentPage > 1 ? ` - ${t("blog.page")} ${page.currentPage}` : ""}`;
+---
+
+<Layout lang={lang} title={pageTitle} description={t("blog.archiveDescription")}>
+  <div class="mt-2 sm:mt-0">
+    <PageHeader title={t("blog.archive")} />
+    <PostList
+      posts={page.data}
+      label={t("blog.entries")}
+      pagination={{
+        prevLink: page.url.prev ? page.url.prev : undefined,
+        prevText: t("blog.newer"),
+        nextLink: page.url.next ? page.url.next : undefined,
+        nextText: t("blog.older"),
+      }}
+    />
+  </div>
+</Layout>

@@ -11,6 +11,7 @@ import {
 	parseISO,
 	subWeeks,
 } from "date-fns";
+import { getLangFromUrl, useTranslations } from "~/i18n/ui";
 import type {
 	GitHubActivityApiResponse,
 	GitHubActivityDay,
@@ -176,6 +177,9 @@ function getMonthLabels(
 }
 
 const { username, year = "last" } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const locale = lang === "es" ? "es-AR" : "en-US";
 
 const data = await fetchData(username, year);
 
@@ -203,24 +207,16 @@ const firstActivity = activities[0];
 const activityYear = getYear(parseISO(firstActivity.date));
 const weeks = groupByWeeks(activities, weekStart);
 const labels = {
-	months: [
-		"Jan",
-		"Feb",
-		"Mar",
-		"Apr",
-		"May",
-		"Jun",
-		"Jul",
-		"Aug",
-		"Sep",
-		"Oct",
-		"Nov",
-		"Dec",
-	],
-	totalCount: `{{count}} contributions in ${year === "last" ? "the last year" : "{{year}}"}`,
+	months: Array.from({ length: 12 }, (_, month) =>
+		new Intl.DateTimeFormat(locale, { month: "short" }).format(new Date(2020, month, 1)),
+	),
+	totalCount:
+		lang === "es"
+			? `{{count}} contribuciones en ${year === "last" ? t("calendar.lastYear") : "{{year}}"}`
+			: `{{count}} contributions in ${year === "last" ? t("calendar.lastYear") : "{{year}}"}`,
 	legend: {
-		less: "Less",
-		more: "More",
+		less: t("calendar.less"),
+		more: t("calendar.more"),
 	},
 };
 const labelHeight = hideMonthLabels ? 0 : fontSize + labelMargin;

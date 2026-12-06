@@ -8,6 +8,14 @@ import LightDarkAutoThemeLoader from "~/components/LightDarkAutoThemeLoader.astr
 import SelectThemeLoader from "~/components/SelectThemeLoader.astro";
 import interFont from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import playfairFont from "@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2?url";
+import {
+	getLangFromUrl,
+	getSiteMeta,
+	languages,
+	localizePath,
+	stripLocale,
+	switchLocalePath,
+} from "~/i18n/ui";
 import siteConfig from "~/site.config";
 import { pick, resolveThemeColorStyles } from "~/utils";
 interface Props {
@@ -15,20 +23,28 @@ interface Props {
 	description?: string;
 	tags?: string[];
 	author?: string;
+	lang?: "en" | "es";
 }
 
 const { title, description, tags, author } = Astro.props;
+const lang = Astro.props.lang ?? getLangFromUrl(Astro.url);
+const siteMeta = getSiteMeta(lang);
+const barePath = stripLocale(Astro.url.pathname);
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href.replace(/\/$/, ""); // Remove trailing slash for consistency
-const pageType = Astro.url.pathname.startsWith("/blog") ? "article" : "website";
-const pageTitle = title ? `${title} - ${siteConfig.title}` : siteConfig.title;
-const pageDescription = description || siteConfig.description;
+const pageType = barePath.startsWith("/blog") ? "article" : "website";
+const pageTitle = title ? `${title} - ${siteMeta.title}` : siteMeta.title;
+const pageDescription = description || siteMeta.description;
 const pageAuthor = author || siteConfig.author;
+const alternateLinks = (Object.keys(languages) as Array<keyof typeof languages>).map((code) => ({
+	code,
+	href: new URL(switchLocalePath(Astro.url.pathname, code), Astro.site).href.replace(/\/$/, ""),
+}));
 const pageImage =
 	pageType === "article"
 		? Astro.url.origin +
 			Astro.url.pathname.replace(/\/blog\//, "/social-cards/") +
 			".png"
-		: `${Astro.url.origin}/social-cards/__default.png`;
+		: `${Astro.url.origin}${localizePath("/social-cards/__default.png", lang)}`;
 const pageKeywords = [
 	...new Set(
 		siteConfig.tags.concat(tags || []).map((word) => word.toLowerCase()),
@@ -124,7 +140,7 @@ const generatedCss: string = cssLines.join("\n");
 
 <!doctype html>
 <html
-  lang="en"
+  lang={lang}
   data-theme={defaultTheme}
   data-dark-theme={darkTheme}
   data-light-theme={lightTheme}
@@ -148,16 +164,33 @@ const generatedCss: string = cssLines.join("\n");
     <meta name="twitter:description" content={pageDescription} />
     {pageImage && <meta name="twitter:image" content={pageImage} />}
     <meta name="keywords" content={pageKeywords} />
+    <meta property="og:locale" content={lang === "es" ? "es_ES" : "en_US"} />
+    {alternateLinks.map(({ code }) => (
+      <meta
+        property="og:locale:alternate"
+        content={code === "es" ? "es_ES" : "en_US"}
+      />
+    ))}
     <link rel="preload" href={interFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={playfairFont} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={pageUrl} />
+    {
+      alternateLinks.map(({ code, href }) => (
+        <link rel="alternate" hreflang={code} href={href} />
+      ))
+    }
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={new URL(localizePath(barePath, "en"), Astro.site).href.replace(/\/$/, "")}
+    />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <link
       rel="alternate"
       type="application/rss+xml"
-      title={siteConfig.title}
-      href={new URL('rss.xml', Astro.site)}
+      title={siteMeta.title}
+      href={new URL(localizePath("rss.xml", lang), Astro.site)}
     />
     <title>{pageTitle}</title>
     <style is:global define:vars={baseCssVars}></style>

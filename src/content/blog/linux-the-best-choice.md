@@ -1,4 +1,6 @@
 ---
+translationKey: "linux-the-best-choice"
+lang: en
 title: "Why I use Linux"
 description: "What Windows and macOS get wrong, and why I keep coming back to Linux."
 draft: false

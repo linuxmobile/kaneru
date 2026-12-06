@@ -1,4 +1,6 @@
 ---
+translationKey: "instalando-nixos"
+lang: en
 title: "My NixOS config: Kaku"
 description: "How my NixOS flake is organised, and how to install it from scratch."
 draft: false

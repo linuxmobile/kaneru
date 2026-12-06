@@ -1,4 +1,6 @@
 ---
+translationKey: "zig-c-interop-easy"
+lang: en
 title: "Zig and C interop"
 published: 2025-12-20
 draft: false

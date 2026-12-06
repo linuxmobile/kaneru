@@ -1,4 +1,6 @@
 ---
+translationKey: "roadmap-2024"
+lang: en
 title: "What I plan to study in 2024"
 description: "Frontend, Rust and the gaps I want to close this year."
 draft: true

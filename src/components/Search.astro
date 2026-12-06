@@ -2,8 +2,10 @@
 import "@pagefind/default-ui/css/ui.css";
 import IconCircleX from "~/icons/circle-x.svg";
 import IconSearch from "~/icons/search.svg";
+import { getLangFromUrl, useTranslations } from "~/i18n/ui";
 
 const { trailingSlashes = false } = Astro.props;
+const t = useTranslations(getLangFromUrl(Astro.url));
 ---
 
 <site-search class="ms-auto" id="search" data-trailing-slashes={trailingSlashes}>
@@ -14,10 +16,10 @@ const { trailingSlashes = false } = Astro.props;
     disabled
   >
     <IconSearch class="size-5" />
-    <span class="sr-only">Open Search</span>
+    <span class="sr-only">{t("header.openSearch")}</span>
   </button>
   <dialog
-    aria-label="search"
+    aria-label={t("header.openSearch")}
     class="text-foreground! bg-background/95 max-h-5/6 min-h-48 w-7/8 sm:w-5/6 max-w-xl border border-line shadow-lg backdrop:backdrop-blur-sm open:flex mx-auto mt-10 sm:mt-16 mb-auto"
   >
     <div class="dialog-frame flex grow flex-col gap-4 p-6 pt-6 max-w-full">
@@ -27,10 +29,7 @@ const { trailingSlashes = false } = Astro.props;
       {
         import.meta.env.DEV ? (
           <div class="mx-auto text-center">
-            <p>
-              Search is only available in production builds. <br />
-              Try building and previewing the site to test it out locally.
-            </p>
+            <p>{t("search.devMessage")}</p>
           </div>
         ) : (
           <div class="search-container">

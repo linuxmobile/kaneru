@@ -1,4 +1,5 @@
 ---
+lang: en
 avatarImage:
   src: "./avatar.webp"
   alt: "My avatar"
