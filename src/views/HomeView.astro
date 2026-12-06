@@ -22,11 +22,9 @@ const localizedHome = await getCollection("home", ({ data }) => data.lang === la
 const fallbackHome = await getCollection("home", ({ data }) => data.lang === defaultLang);
 const homeEntry = localizedHome[0] ?? fallbackHome[0];
 let HomeContent;
-let githubCalendar: string | undefined;
 if (homeEntry) {
 	const { Content } = await render(homeEntry);
 	HomeContent = Content;
-	githubCalendar = homeEntry.data.githubCalendar;
 }
 const sortedPosts = await getSortedPosts(lang);
 const postsHaveTags = sortedPosts.some((post) => post.data.tags && post.data.tags.length > 0);
@@ -39,7 +37,6 @@ const postsHaveSeries = sortedPosts.some((post) => post.data.series);
       <HomeBanner
         jpTitle="カーネル"
         title="Kaneru"
-        githubCalendar={githubCalendar}
         readmeLabel={t("home.readme")}
         profileLabel={t("home.profile")}
       >
