@@ -1,8 +1,7 @@
 ---
 import GitHubActivityCalendar from '~/components/GitHubActivityCalendar.astro'
-import { stripLocale } from '~/i18n/ui'
 
-const showSlot = stripLocale(Astro.url.pathname) !== "/about";
+const showSlot = Astro.slots.has("default");
 
 interface Props {
   githubCalendar?: string,

@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import type { Page } from "astro";
-import PageHeader from "~/components/PageHeader.astro";
+import HomeBanner from "~/components/HomeBanner.astro";
 import PostList from "~/components/PostList.astro";
 import { useTranslations, type Lang } from "~/i18n/ui";
 import Layout from "~/layouts/Layout.astro";
@@ -17,8 +17,13 @@ const pageTitle = `${t("blog.archive")}${page.currentPage > 1 ? ` - ${t("blog.pa
 ---
 
 <Layout lang={lang} title={pageTitle} description={t("blog.archiveDescription")}>
+  <HomeBanner
+    jpTitle="ブログ"
+    title={t("nav.blog")}
+    readmeLabel={t("home.readme")}
+    profileLabel={t("home.profile")}
+  />
   <div class="mt-2 sm:mt-0">
-    <PageHeader title={t("blog.archive")} />
     <PostList
       posts={page.data}
       label={t("blog.entries")}
