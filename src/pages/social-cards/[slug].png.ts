@@ -64,6 +64,21 @@ const titleSize = (title: string) => {
   return 74;
 };
 
+// No CJK face is baked into the card (satori has no per-glyph fallback and a
+// Japanese TTF would dwarf the bundle), so kana and kanji are dropped rather
+// than painted as missing-glyph boxes.
+const plainTitle = (title: string) => {
+  const cjk = /[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]/;
+  const cleaned = title
+    .replace(new RegExp(`${cjk.source}+`, "g"), " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  // When the name in front of the gloss is what got dropped, its romanised
+  // reading goes with it: "霞る (Kaneru) Zen" reads as "Zen".
+  const withoutGloss = cjk.test(title[0] ?? "") ? cleaned.replace(/^\([^)]*\)\s*/, "") : cleaned;
+  return withoutGloss || title;
+};
+
 interface CardProps {
   title: string;
   pubDate?: string;
@@ -108,8 +123,9 @@ const chip = (value: string): El =>
     value,
   );
 
-const markup = ({ title, pubDate, minutesRead, number, author }: CardProps): El =>
-  box(
+const markup = ({ title, pubDate, minutesRead, number, author }: CardProps): El => {
+  const heading = plainTitle(title);
+  return box(
     {
       flexDirection: "column",
       position: "relative",
@@ -151,12 +167,12 @@ const markup = ({ title, pubDate, minutesRead, number, author }: CardProps): El 
           box(
             {
               fontFamily: "'Playfair Display'",
-              fontSize: titleSize(title),
+              fontSize: titleSize(heading),
               lineHeight: 1.06,
               color: ink.title,
               maxWidth: 980,
             },
-            title,
+            heading,
           ),
         ]),
         box({ flexDirection: "column", gap: 18 }, [
@@ -172,6 +188,7 @@ const markup = ({ title, pubDate, minutesRead, number, author }: CardProps): El 
       ]),
     ],
   );
+};
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
