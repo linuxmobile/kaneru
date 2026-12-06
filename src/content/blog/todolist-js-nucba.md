@@ -1,6 +1,6 @@
 ---
 title: "Domina JavaScript con este Todolist"
-description: "Descubre cómo crear un Todolist con JavaScript y HTML. Una guía práctica con consejos útiles para principiantes."
+description: "Cómo hicimos un Todolist con HTML, CSS y JavaScript en Nucba, paso por paso."
 tags: [Javascript]
 published: 2022-10-19
 ---

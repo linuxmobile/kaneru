@@ -1,5 +1,5 @@
 ---
-title: "Zig Comptime Magic"
+title: "Zig comptime"
 published: 2025-12-08
 draft: false
 description: "Understanding compile-time code execution in Zig."
@@ -9,7 +9,7 @@ tags: ["zig"]
 
 Zig doesn't have a traditional macro system or complex template syntax like C++. Instead, it allows you to run Zig code during compilation. This feature is called `comptime`.
 
-## Running Code at Compile Time
+## Running code at compile time
 
 You can use the `comptime` keyword to force a block of code to execute while your program is being compiled.
 
@@ -26,7 +26,7 @@ const result = comptime {
 
 Since `result` is computed at compile time, it's just a constant `45` in the final binary.
 
-## Generic Types
+## Generic types
 
 `comptime` is also how Zig handles generics. A generic type is just a function that returns a `type` at compile time.
 
@@ -42,9 +42,9 @@ const IntList = List(i32);
 const FloatList = List(f64);
 ```
 
-This approach is incredibly powerful because it uses the same language syntax you already know, rather than a separate template language.
+It's powerful because it uses the same syntax you already know instead of a separate template language.
 
-## Inline Loops
+## Inline loops
 
 You can even use `inline for` to unroll loops at compile time:
 
@@ -55,4 +55,4 @@ inline for (.{ "hello", "world" }) |word| {
 }
 ```
 
-`comptime` turns metaprogramming from a dark art into standard programming.
+The result is that metaprogramming looks like normal Zig.

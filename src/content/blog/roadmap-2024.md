@@ -1,76 +1,46 @@
 ---
-title: "Roadmap 2024. Guide on what to study in 2024"
-description: "Guide for studying Frontend. What technologies I will study this year to become a FullStack programmer"
+title: "What I plan to study in 2024"
+description: "Frontend, Rust and the gaps I want to close this year."
 draft: true
-tag: [Javascript]
+tags: [Javascript]
 published: 2024-01-05
 ---
 
-# 2024 Professional Development Roadmap
+Two years in, and I still get the voice that says I don't know enough. I don't think it ever goes away. The plan for 2024 is to close the gaps I can name instead of chasing whatever is trending.
 
-## Introduction
+## JavaScript
 
-After two years of coding experience, I still wrestle with **Impostor Syndrome** - that persistent voice suggesting _"you're not good enough"_ or _"you don't know enough"_.
-
-For 2024, I've decided to focus on personal growth and building professional confidence. Here's my **Technical Development Roadmap** for becoming a **Frontend Expert**.
-
-## Frontend Development Focus
-
-### JavaScript Mastery
-
-My foundation in **JavaScript** is solid, reinforced by my participation in the 2023 [AdventJS](https://adventjs.dev/) coding challenges, which sharpened my algorithmic thinking and problem-solving skills.
-
-However, I'm committed to mastering these advanced concepts:
+I did AdventJS in 2023, which helped with algorithms and problem solving. What I'm missing is the stuff underneath the syntax:
 
 - [Typed Arrays](https://developer.mozilla.org/es/docs/Web/JavaScript/Guide/Typed_arrays)
-- [Equality Comparison Algorithms](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Equality_comparisons_and_sameness)
-- [Event Loop Architecture](https://nodejs.org/en/docs/guides/event-loop-timers-and-nexttick/#what-is-the-event-loop)
-- [Iterators & Generators](https://www.codeguage.com/courses/advanced-js/iteration-iterators)
-- [Garbage Collection Mechanisms](https://javascript.info/garbage-collection)
-- [Memory Management Lifecycle](https://medium.com/swlh/the-lifecycle-of-memory-in-javascript-5b5bffc5ff4cf)
-- [Memory Leak Detection and Resolution](https://www.debugbear.com/blog/debugging-javascript-memory-leaks)
-- **Performance Optimization Techniques**
+- [Equality comparison](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Equality_comparisons_and_sameness)
+- [The event loop](https://nodejs.org/en/docs/guides/event-loop-timers-and-nexttick/#what-is-the-event-loop)
+- [Iterators and generators](https://www.codeguage.com/courses/advanced-js/iteration-iterators)
+- [Garbage collection](https://javascript.info/garbage-collection)
+- [The memory lifecycle](https://medium.com/swlh/the-lifecycle-of-memory-in-javascript-5b5bffc5ff4cf)
+- [Finding memory leaks](https://www.debugbear.com/blog/debugging-javascript-memory-leaks)
+- Performance optimisation
 
-My Q1-Q2 goal is to thoroughly understand these advanced JavaScript concepts, elevating my expertise beyond basic proficiency.
+That's my Q1 and Q2. I want to stop using these things because a tutorial showed me and start knowing why they work.
 
-### React Enhancement
+## React
 
-While I'm proficient with **React**, I aim to transition from documentation-dependent development to comprehensive understanding. Key focus areas include:
+I know React well enough to build with it while reading the docs. I want to get past that.
 
-- Advanced Hook Implementation:
-  - [useReducer](https://react.dev/reference/react/useReducer)
-  - [useMemo](https://www.robinwieruch.de/react-usememo-hook/)
-- Routing Systems (React Router & Reach Router)
-- GraphQL Integration:
-  - Apollo Client Implementation
-- Testing Frameworks:
-  - Jest
-  - Vitest
-  - PlayWright
-- Data Fetching:
-  - Axios
-  - SWR
-- **React Native Development**
+That means `useReducer` and `useMemo` properly, routing with React Router and Reach Router, Apollo for GraphQL, and testing with Jest, Vitest and Playwright. Data fetching with Axios and SWR. And React Native, because the mobile side keeps coming up.
 
-### Vue.js Adoption
+## Vue
 
-To diversify my framework expertise beyond Next.js, I'm committed to learning **[Vue.js](https://vuejs.org/)** from fundamentals to advanced concepts.
+I've worked with Next.js. Vue is the other big framework and I don't want to be the person who only knows one. Learning it from the basics up.
 
-### Architecture & Design
+## Architecture and design
 
-- Design Patterns and Systems
-- Atomic Design Methodology
-- CSS Architecture:
-  - BEM Methodology
-  - SUIT Convention
-- Quik Framework
+Design patterns, atomic design, and CSS architecture. BEM and SUIT are the ones I keep seeing in real projects. I also want to look at Quik.
 
-## Backend Technologies
+## Rust
 
-### Rust Development
+By the middle of the year I want to start Rust. I already moved the tools in my [NixOS config](https://github.com/linuxmobile/kaku) to Rust-based alternatives because they're faster and use less memory. The next step is writing some of those tools myself and contributing to free software.
 
-By mid-2024, I plan to begin learning **Rust**. Having migrated my [NixOS configuration](https://github.com/linuxmobile/kaku) tools to Rust-based alternatives for their superior performance and memory efficiency, I aim to contribute to the **Free Software** ecosystem by developing Linux tools.
+## TypeScript
 
-### TypeScript Advancement
-
-While familiar with **TypeScript** basics, I aspire to achieve advanced proficiency in type systems and TypeScript-specific patterns.
+I know the basics. I want to get comfortable with the type system and the patterns that actually show up in a large codebase, not just the tutorial examples.

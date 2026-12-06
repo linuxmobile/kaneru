@@ -1,28 +1,22 @@
 ---
-title: "Mastering Development with Nix: Flakes, Home-Manager and DevShells"
-description: "How Nix, Flakes, Home-Manager and DevShells create truly reproducible development environments that actually work."
+title: "Nix flakes, home-manager and devshells in practice"
+description: "How flakes, home-manager and devshells solve the 'works on my machine' problem."
 tags: [Linux, DevOps, Development]
 draft: false
 published: 2024-03-12
 ---
 
-## Introduction to Nix and NixOS
+Nix is a package manager, but calling it that undersells it. It solves the "works on my machine" problem properly: every dependency is pinned, every build is the same, and if an upgrade breaks something you roll back.
 
-Let's talk about Nix and NixOS - tools that fundamentally change how we handle development environments. While we've covered them before, their importance in modern development can't be overstated.
+NixOS applies the same idea to the whole system. You describe what you want in a config file, and the system matches it. No drift, no half-applied updates.
 
-Nix serves as a package manager that eliminates the classic "works on my machine" problem. It's not just another package manager - it's a complete solution for reproducible environments.
+That sounds abstract until you use it. Here's how the three pieces fit together.
 
-NixOS takes this further by applying these principles to the entire operating system. Through declarative configuration, you define exactly what your system should look like, and NixOS makes it happen. If something goes wrong, rolling back to a previous state is trivial - something traditional operating systems can't match.
+## Flakes
 
-Together, Nix and NixOS represent a fundamental shift in how we approach development environments. They provide environments that are not just reproducible and secure, but also predictable and maintainable - qualities that are essential in today's fast-moving technical landscape.
+A flake is a complete description of a project's environment in a `flake.nix` file. It pins your packages, your versions and the build process, so anyone using it gets the same result.
 
-## Understanding Flakes
-
-In the Nix ecosystem, Flakes represent a significant advancement in package management. Think of them as a complete blueprint for your project's environment.
-
-At the core of Flakes is the `flake.nix` file - a declarative configuration that specifies not just your packages and versions, but the entire build process. This ensures that anyone using your Flake will get identical results, regardless of their system.
-
-Here's a practical example of a Rust development environment:
+Here's a Rust and Leptos devshell:
 
 ```nix
 {
@@ -68,44 +62,19 @@ Here's a practical example of a Rust development environment:
 }
 ```
 
-This configuration defines a complete development environment with all necessary dependencies for Leptos development. The key advantage is that this environment will be identical whether you're working in Buenos Aires, Barcelona, or Bangkok.
+That environment is identical whether you're in Buenos Aires, Barcelona or Bangkok. Not "similar". Identical.
 
-### Key Benefits of Nix Flakes
-
-When you adopt Flakes, you're not just choosing another development tool - you're embracing a paradigm shift in project reliability.
-
-**Immutability**
-Flakes guarantee environment immutability through precise version locking. This creates a foundation for:
-
-- Predictable builds
-- Consistent development environments
-- Reliable deployment processes
-
-**Reproducibility**
-Building on immutability, Flakes ensure perfect reproducibility. Your project will build and run identically whether it's on:
-
-- A developer's local machine
-- Continuous integration servers
-- Production environments
-
-**Streamlined Environment Sharing**
-Flakes revolutionize how we share development environments. Instead of maintaining complex setup documentation, everything is encoded in the Flake definition. New team members can start contributing immediately with:
+The useful part is sharing it. Instead of writing setup docs that go stale, you point people at the flake:
 
 ```bash
 nix develop github:linuxmobile/kaku#rust
 ```
 
-## Home-Manager: Managing Your Personal Environment
+One command and they're working. No install instructions, no version mismatches.
 
-Home-Manager is an essential tool for managing user environments in Nix-based systems. It allows you to declare your entire user environment - from dotfiles to application preferences - in a single, version-controlled configuration.
+## Home-manager
 
-### How Home-Manager Works
-
-Home-Manager uses declarative configuration. Instead of manually running setup commands, you define your desired environment state in a `home.nix` file. Home-Manager then implements and maintains this configuration automatically.
-
-### Practical Configuration Example
-
-Here's how you might configure common development tools:
+Home-manager does the same thing for your user environment. Dotfiles, shell config, editor plugins, git settings: all in one `home.nix`, all version-controlled.
 
 ```nix
 { config, pkgs, ... }:
@@ -135,24 +104,13 @@ Here's how you might configure common development tools:
 }
 ```
 
-This configuration eliminates hours of manual setup when switching machines. Maintain your `home.nix` in version control, run Home-Manager, and your environment is precisely recreated.
+Keep that file in git, run home-manager on a new machine, and your setup is back. No copying hidden folders from an old laptop and hoping you remembered everything.
 
-## DevShells: Portable Development Environments
+## Devshells
 
-DevShells provide isolated, project-specific development environments that are instantly ready for use. They encapsulate your entire development setup - tools, dependencies, and environment variables - in a reproducible configuration.
+A devshell is the project-level version. `nix develop` drops you into an isolated environment with exactly the tools that project needs.
 
-### Understanding DevShells
-
-When you run `nix develop` or `nix-shell`, you create an isolated environment containing exactly what your project needs. This ensures:
-
-- All developers use identical tool versions
-- Dependencies are consistently available
-- Project-specific configurations are automatically applied
-- Environment variables are properly set
-
-### Python Development Environment Example
-
-Here's a Python development environment definition:
+Here's a Python one:
 
 ```nix
 {
@@ -183,32 +141,9 @@ Here's a Python development environment definition:
 }
 ```
 
-This creates an environment with Python and essential tools pre-installed. The real power comes from shareability - any team member can reproduce this exact environment using the same Flake.
+Everyone on the team gets the same Python, the same virtualenv, the same shell hook. If someone's environment is broken, it's broken for everyone, which means it gets fixed.
 
-### DevShells vs Traditional Approaches
-
-**Efficiency and Resource Usage**
-
-- Near-instant startup
-- Minimal resource overhead
-- Shared system resources
-- No virtualization overhead
-
-**Reproducibility and Consistency**
-
-- Deterministic builds
-- Version pinning
-- Complete dependency declaration
-- Cross-platform compatibility
-
-**Version Management**
-
-- Precise dependency tracking
-- Conflict-free environments
-- Rollback support
-- Lock file generation
-
-### Practical Comparison
+The alternative is the usual mess: one person on Node 14, another on Node 20, a global package that only works on one machine, and a README nobody updated. A devshell makes that impossible.
 
 ```nix
 {
@@ -220,31 +155,8 @@ This creates an environment with Python and essential tools pre-installed. The r
 }
 ```
 
-This approach is clean and declarative, avoiding global tool conflicts.
+## What you get
 
-## Conclusion: The Nix Advantage
+Flakes pin the environment, home-manager owns your user config, and devshells handle each project. Together they remove a whole category of bugs: the ones that only exist because two machines are slightly different.
 
-Adopting Nix and its ecosystem - Flakes, Home-Manager, and DevShells - represents a fundamental shift in development environment management.
-
-### Key Benefits
-
-- **Reproducible Environments**: Guaranteed consistency across systems
-- **Declarative Configuration**: Everything defined as code
-- **Efficient Workflows**: Instant environment setup
-- **Version Control**: Complete environment history
-
-### Strategic Advantages
-
-- **Team Collaboration**: Eliminates environment inconsistencies
-- **Onboarding Efficiency**: New members become productive immediately
-- **Production Parity**: Development matches production exactly
-- **Quality Assurance**: Consistent testing environments
-
-The Nix ecosystem transforms traditional environment challenges into systematic, reproducible processes. Whether working on personal projects or enterprise applications, Nix provides the foundation for reliable, scalable development workflows.
-
-```bash
-# The future of development:
-nix develop
-```
-
-Ready to transform your development experience? Nix makes "it works everywhere" not just possible, but guaranteed.
+Once it's set up, `nix develop` is the only setup step anyone needs.

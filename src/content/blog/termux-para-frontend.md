@@ -1,6 +1,6 @@
 ---
 title: "Guía para programar en Android con Termux"
-description: "Aprende cómo configurar Termux en Android para programar como un profesional. Descubre configuraciones sorprendentes para desarrolladores en esta guía completa."
+description: "Cómo configuré Termux en una tablet para programar, con los paquetes y ajustes que uso."
 tags: [Terminal]
 published: 2022-06-24
 ---

@@ -1,17 +1,17 @@
 ---
-title: "Zig Defer Cleanup"
+title: "Zig defer"
 published: 2025-12-14
 draft: false
-description: "Managing resources safely and easily with the defer keyword."
+description: "How defer cleans up resources without the usual C bookkeeping."
 series: "Zig Features"
 tags: ["zig"]
 ---
 
 Resource management is hard in C. You have to remember to free memory, close files, and release locks. If you return early from a function, it's easy to forget a cleanup step. Zig solves this with `defer`.
 
-## How Defer Works
+## How defer works
 
-The `defer` statement schedules a block of code to run when the current scope exits. It doesn't matter how the scope exits—whether by `return`, reaching the end, or breaking from a loop.
+The `defer` statement schedules a block of code to run when the current scope exits. It runs whether the scope ends with `return`, by reaching the end, or by breaking out of a loop.
 
 ```zig title="defer_basic.zig" {4}
 fn processFile() !void {
@@ -25,7 +25,7 @@ fn processFile() !void {
 }
 ```
 
-## Memory Management
+## Memory management
 
 `defer` is especially useful with allocators. You can allocate memory and immediately schedule its release.
 
@@ -41,7 +41,7 @@ fn heavyComputation(allocator: std.mem.Allocator) !void {
 }
 ```
 
-## Stack-Like Execution
+## Stack-like execution
 
 If you have multiple `defer` statements, they run in reverse order of definition (LIFO).
 
@@ -55,4 +55,4 @@ If you have multiple `defer` statements, they run in reverse order of definition
 }
 ```
 
-This simple keyword eliminates a whole class of resource leak bugs.
+That removes a whole category of leak bugs, and you don't have to remember a cleanup label for every early return.

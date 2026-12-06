@@ -1,18 +1,15 @@
 ---
-title: "NixOS Installation & Configuration Guide"
-description: "Installing NixOS, Home-Manager, Flakes. And how to understand a reproducible configuration"
+title: "My NixOS config: Kaku"
+description: "How my NixOS flake is organised, and how to install it from scratch."
 draft: false
 tags: [Linux]
 published: 2024-01-26
 ---
 
-# Understanding Kaku: A NixOS Configuration Guide
-
 ![NixOS Configuration Banner](https://i.imgur.com/FmGUopQ.png)
 
-## Overview
+This is how my NixOS configuration, [Kaku](https://github.com/linuxmobile/kaku), is put together. You can see the flake structure without cloning anything:
 
-This guide explains my personal NixOS configuration, [Kaku](https://github.com/linuxmobile/kaku), designed for a modern desktop environment. Before diving in, you can preview the configuration structure using:
 
 ```bash
 › nix flake show github:linuxmobile/kaku
@@ -34,11 +31,11 @@ github:linuxmobile/kaku/8394cdcfd946c9620d202fec46f5eb625812c826
         └───wezterm: package 'wezterm-unstable-e3cd2e93d0ee5f3af7f3fe0af86ffad0cf8c7ea8'
 ```
 
-## Configuration Structure
+## How the config is organised
 
-The configuration is organized into six main directories, each with a specific purpose:
+Six directories, each with one job:
 
-### 1. Directory Layout
+### Directory layout
 
 ```bash filename="Directory Structure"
 ├── home
@@ -77,11 +74,9 @@ The configuration is organized into six main directories, each with a specific p
 └── flake.nix
 ```
 
-### 2. Home Directory (`home/`)
+### Home (`home/`)
 
-The `home/` directory manages user-specific configurations using Home Manager:
-
-### Home
+Everything for your user goes here, managed by Home Manager:
 
 ```text filename="home/"
 | Name                | Description                                             |
@@ -95,16 +90,15 @@ The `home/` directory manages user-specific configurations using Home Manager:
 | specialisations.nix | Special Light/Dark configuration                        |
 ```
 
-- **Editors**: Logically contains the text editors you need.
-- **Profiles**: It's recommended to create your own profile and add it to
-  `default.nix`. Later you'll link it to the `Host` configuration.
-- **Programs/Software**: This section contains general software.
-- **Services**: Logically contains services or programs that act as services.
-- **Terminal**: Zsh, CLI tools and more.
+- **Editors**: the text editors I use.
+- **Profiles**: create your own profile, add it to `default.nix`, and link it to a host.
+- **Programs/Software**: general software.
+- **Services**: services and programs that run as services.
+- **Terminal**: Zsh and the CLI tools.
 
-💡 **Tip**: Create your profile in `profiles/` and link it to your host configuration.
+👉 **Tip**: create your profile in `profiles/` and link it to your host configuration.
 
-### 3. Host Configuration (`hosts/`)
+### Hosts (`hosts/`)
 
 Each machine gets its own configuration:
 
@@ -114,11 +108,11 @@ Each machine gets its own configuration:
 | aesthetic | LinuDev's Main Computer        |
 ```
 
-All hosts share common settings through `modules/core.nix`, with machine-specific configurations in their respective directories.
+All hosts share `modules/core.nix`. Machine-specific settings stay in their own directory.
 
-### 4. Custom Libraries (`lib/`)
+### Libraries (`lib/`)
 
-Contains utility functions and theme management:
+Utility functions and theme handling:
 
 ```text filename="lib/"
 | Name        | Description                                  |
@@ -129,9 +123,9 @@ Contains utility functions and theme management:
 | theme       | Program that I reference later               |
 ```
 
-### 5. Custom Packages (`pkgs/`)
+### Packages (`pkgs/`)
 
-Self-maintained packages:
+Packages I maintain myself:
 
 ```text filename="pkgs/"
 | Name    | Description                                          |
@@ -141,7 +135,7 @@ Self-maintained packages:
 | wezterm | There was a Wayland issue, I fix it here             |
 ```
 
-### 6. System Configuration (`system/`)
+### System (`system/`)
 
 Core system settings:
 
@@ -156,27 +150,26 @@ Core system settings:
 | Services | System services          |
 ```
 
-- In `core` we find the user configuration, boot configuration (shared across
-  all PCs)
-- In `hardware` you can change GPU drivers
-- In `network` you'll find network-related settings
-- In `nix` contains configuration for nh, nixpkgs and more
-- In `programs` contains system fonts, home-manager, xdg and more
-- In `services` contains system services, localization, pipewire, etc.
+- `core` has the user and boot configuration, shared by every PC
+- `hardware` is where the GPU drivers go
+- `network` has the network settings
+- `nix` configures nh, nixpkgs and the rest
+- `programs` has system fonts, home-manager, xdg
+- `services` has system services, localization, pipewire
 
-Highly recommended: review each folder and see what is necessary and what isn't.
+Go through each folder and remove what you don't need.
 
-## Fresh Installation Guide
+## Installing from scratch
 
-### Prerequisites
+### You need
 
 - A USB drive with NixOS
 - UEFI-capable system
 - Basic command line knowledge
 
-### Step-by-Step Installation
+### Steps
 
-1. **Partition the Disk**
+1. **Partition the disk**
 
    Create three partitions using `gdisk`:
    - EFI (512MB)
@@ -189,7 +182,7 @@ Highly recommended: review each folder and see what is necessary and what isn't.
    # 'n' - new partition (EFI: type ef00)
    ```
 
-2. **Format Partitions**
+2. **Format the partitions**
 
    ```bash
    # Format EFI partition
@@ -202,7 +195,7 @@ Highly recommended: review each folder and see what is necessary and what isn't.
    mkfs.xfs /dev/nvme0n1p3
    ```
 
-3. **Mount Filesystems**
+3. **Mount them**
 
    ```bash
    mount /dev/disk/by-label/NIXOS /mnt
@@ -210,43 +203,37 @@ Highly recommended: review each folder and see what is necessary and what isn't.
    mount /dev/disk/by-label/EFI /mnt/boot
    ```
 
-4. **Enable Required Tools**
+4. **Enable the tools**
 
    ```bash
    nix-shell -p nixFlakes git
    ```
 
-5. **Clone Configuration**
+5. **Clone the config**
 
    ```bash
    git clone --depth 1 https://github.com/linuxmobile/kaku /mnt/etc/nixos
    ```
 
-6. **Generate Hardware Configuration**
+6. **Generate the hardware config**
 
    ```bash
    sudo nixos-generate-config --dir --force /mnt/etc/nixos/hosts/aesthetic
    ```
 
-7. **Install System**
+7. **Install**
 
    ```bash
    cd /mnt/etc/nixos
    nixos-install --flake .#aesthetic
    ```
 
-### Post-Installation
+### After the install
 
-After installation:
+Review the config, change your user settings, and rebuild.
 
-1. Review the configuration files
-2. Customize user settings
-3. Rebuild the system to apply changes
+## If it breaks
 
-## Troubleshooting
-
-If you encounter issues:
-
-- Verify all partitions are mounted correctly
-- Check the hardware configuration
-- Ensure flake.nix is properly configured
+- Check that every partition is mounted.
+- Check the hardware config.
+- Check `flake.nix`.

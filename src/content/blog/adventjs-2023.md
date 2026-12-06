@@ -6,13 +6,9 @@ draft: false
 published: 2023-12-13
 ---
 
-## Intro:
+For the third year in a row I'm doing [AdventJS](https://adventjs.dev/), the December challenge from @midudev. This is a record of how I solved each one. I'm not an expert, so the explanations are the ones I'd want to read.
 
-    From December 1st to 24th, for the third consecutive year, we are participating in
-    @midudev's [AdventJS](https://adventjs.dev/). On this occasion I would like to leave you a small
-    review of how I'm solving the exercises. Easy and practical for novices like me ❤️.
-
-## 1: First Repeated Gift!
+## 1: First repeated gift
 
 ### Task:
 
@@ -52,29 +48,15 @@ function findFirstRepeated(gifts) {
 }
 ```
 
-- `findFirstRepeated`: Here we're defining the function. Look, the name is pretty clear, right? It will find the first repeated gift in the list.
+- `findFirstRepeated`: the function name says what it does. It finds the first repeated gift.
+- `gifts`: the list of gifts.
+- `return`: `find` walks the list until it finds an element that matches the condition.
+- `(gift, index) => gifts.indexOf(gift) !== index`: for each gift and its index, check whether the first position of that gift in the list is different from the current index. If it is, the gift has appeared before.
+- `?? -1`: nullish coalescing. If `find` returns `undefined`, return -1 instead.
 
-- `gifts`: This function expects a list of gifts, which we call `gifts`. Think of this list as a table with all the gifts on top.
+Why this way? It's easy to read, but `find` plus `indexOf` walks the list more than once. On a long list that's slow. A `Set` removes duplicates in one pass, but it only tells you whether something repeated, not which one came second first.
 
-- `return`: Now comes the interesting part, the return. Here we're using JavaScript's `find` function. This function goes element by element in the list (gifts) until it finds something that meets the condition we put in the function parameter.
-
-- `(gift, index) => gifts.indexOf(gift) !== index`: Here we're using an arrow function. This line is saying: "For each gift and its index, check if the position of this gift in the list is different from its index. If so, we found a repeated gift".
-
-- `?? -1`: This is a bit of modern JavaScript magic. The `??` is called the nullish coalescing operator, and basically says: "return what's on the left if it's not `null` or `undefined`, otherwise return what's on the right". In this case, if it doesn't find a repeated gift, it returns -1.
-
-_Now, why did I do it this way and what alternatives are there?_
-
-**Efficiency**: Using `find` and `indexOf` is easy to understand, but if you have a very long list, it can be somewhat slow because it has to traverse it multiple times. If you're concerned about efficiency, you could think of faster ways, but sometimes simplicity is key.
-
-**Alternative with `Set`**: You could use a `Set`, which automatically removes duplicates, and then compare the original length with the `Set`'s length. But be careful, the order of the gifts may change.
-
-Defining something like this inside the function:
-
-```javascript
-const set = new Set(gifts);
-```
-
-In the end, there are several ways to tackle this problem, but it ultimately depends on how big the "party" is and how much efficiency matters to you. I hope the function is clearer now!
+There are several ways to do it. It depends on how big the input is and whether the extra speed matters.
 
 ## 2: Starting up the Factory
 
@@ -115,11 +97,11 @@ function manufacture(gifts, materials) {
 }
 ```
 
-- `manufacture`: We're passing it two properties or arguments, `gifts` and `materials`. The list of gifts and the materials.
-- `const regex = new RegExp(^[${materials}]+${"$"});`: Here's some amazing **magic**. I used a RegEx that checks if the materials are at the beginning of each gift. `^[${materials}]+` means that _"At the beginning of each string (`^`)"_, there must be one or more (`+`) of the available materials. And the `$` indicates that it must be at the beginning and there can't be anything else after.
-  `return gifts.filter(regex.test.bind(regex))`: We use a `filter`. For each gift, we check with the `RegEx` to see if it matches the materials. If it matches it stays in the list, and if not... We remove it.
+- `manufacture` takes the gift list and the available materials.
+- `new RegExp("^[" + materials + "]+$")`: a regex that matches a string made only of the available letters, from start to end. `^` is the start, `+` is one or more of those characters, and `$` is the end.
+- `gifts.filter(regex.test.bind(regex))`: keep the gifts that match.
 
-An alternative without `RegEx` could be using methods like `startsWith` or `indexOf`. For example:
+Without regex, the same idea:
 
 ```javascript
 function manufacture(gifts, materials) {
@@ -127,7 +109,7 @@ function manufacture(gifts, materials) {
 }
 ```
 
-This function takes care of filtering the gifts with the available materials!
+That version checks every letter of the gift against the materials, which is easier to read if you don't like regex.
 
 ## 3: The Naughty Elf
 
@@ -168,10 +150,8 @@ function findNaughtyStep(original, modified) {
 }
 ```
 
-- `[lessWords, mostWords] = [original, modified].sort((a, b) => a.length - b.length)`:
-  In this line we're taking two sequences (`original` and `modified`), putting them in an `array` and sorting them by length. The shortest goes in `lessWords` and the longest in `mostWords`.
-- `[...mostWords].find((x, i) => lessWords[i] != x) ?? ""`: In this line,
-  we're converting the longer string (`mostWords`) into an array of characters. Then with the `find` method, we look for the first character that's different at the same position in the shorter string (`lessWords`). If we find one, it means that's the "naughty" step. If not, we return an empty string.
+- `[lessWords, mostWords] = [original, modified].sort((a, b) => a.length - b.length)`: put both sequences in an array and sort by length. The short one is `lessWords`, the long one is `mostWords`.
+- `[...mostWords].find((x, i) => lessWords[i] != x) ?? ""`: turn the longer string into an array of characters and find the first one that doesn't match the shorter string at the same index. That's the extra or missing step. If nothing differs, return an empty string.
 
 ## 4: Reverse the Parentheses
 
@@ -218,15 +198,13 @@ function decode(message) {
 }
 ```
 
-- `while (message.includes('(')) { ... }`: This `while` loop will execute as long as there are parentheses in the message. It's a way to handle nested parentheses.
-- `const startIndex = message.lastIndexOf("(")` and
-  `const endIndex = message.indexOf(")", startIndex)`: These lines find the position of the last opening parenthesis and the position of the closing parenthesis.
-- `const start = message.slice(0, startIndex)`: `start` is the part of the message before the pair of parentheses we're processing.
-- `const middle = [...message.slice(startIndex + 1, endIndex)].reverse()`:
-  `middle` is the part between the parentheses. We use `slice` to get this part and `reverse` to reverse the characters inside the parentheses. Using `[...]` converts the string to an array, to be able to use the `reverse` method.
-- `const end = message.slice(endIndex + 1, message.length)`: `end` is the part of the message after the pair of parentheses we're processing.
-- `message = start + middle.join("") + end`: Here we're reconstructing the message. We concatenate the three parts (start, reversed part, and end) and update `message`.
-- `return message`: When there are no more parentheses, the function returns the decoded message.
+- `while (message.includes("("))`: keep going while there are parentheses. With nested pairs, this handles the inner ones first.
+- `startIndex` and `endIndex`: the last opening parenthesis and the first closing parenthesis after it.
+- `start`: everything before that pair.
+- `middle`: everything between them, reversed with `reverse()`. The spread turns the string into an array so `reverse` can work.
+- `end`: everything after the pair.
+- `message = start + middle.join("") + end`: rebuild the string and repeat.
+- `return message`: with no parentheses left, return the result.
 
 ## 5: Santa's Cybertruck
 
@@ -297,16 +275,12 @@ function cyberReindeer(road, time) {
 }
 ```
 
-- `let s = 0`: Where `s` is the current position of the sleigh on the road.
-- `const result = [road]`: We start a `result` array with the first road configuration.
-- `road = road.replace('S', '.')`: We replace the initial sleigh position with a point, so the sleigh can advance.
-- `const roadString = { 5: road.replaceAll('|', '*'), }`: After 5 time units, we change all **closed barriers** (`|`) to **open barriers** (`*`). We store this in `roadString`.
-- `const roadDelay = { ... }`: We establish delay times for different types of roads.
-- `for (let i = 1; i < time; i++) { ... }` We start a loop that simulates time.
-  - This loop simulates the passage of time from `i=1` to `time-1`. In each loop iteration, we represent a unit of time.
-- `road = roadString[i] ?? road`: If we reach a moment when barriers need to change, we do it.
-  - Here we check if at the current moment `i` there exists a special road configuration (`roadString[i]`). If it exists, we update the `road` variable with that configuration; otherwise, we maintain the current configuration.
-- `s += roadDelay[road[s + 1]]` We calculate the new sleigh position based on the type of road in the next position.
-  - `s` is the current sleigh position in the road string. We're updating `s` according to the elapsed time and road type. `road[s+1]` is the type of road in the next position. `roadDelay[road[s+1]]` gives us the delay time associated with that type of road, which we then add to the current position `s`. With this we simulate the sleigh's movement.
-- `result.push(${road.substring(0, s)}S${road.substring(s + 1)})`: We store the new road state in the `result` array, with the sleigh moved to the correct position.
-  - We create a new string that represents the current state of the road after updating the sleigh's position. We use `substring` to split the original string (`road`) into three parts: from the start to `s`, the sleigh (`S`), and from `s+1` to the
+- `let s = 0`: the sleigh's current position.
+- `const result = [road]`: the output starts with the first road state.
+- `road = road.replace("S", ".")`: replace the sleigh with road, so it can move.
+- `const roadString = { 5: road.replaceAll("|", "*") }`: after 5 time units, every closed barrier becomes open. Store that version once.
+- `roadDelay`: how far the sleigh moves on each type of road.
+- `for (let i = 1; i < time; i++)`: simulate each unit of time.
+- `road = roadString[i] ?? road`: switch to the open-barrier version at step 5.
+- `s += roadDelay[road[s + 1]]`: look at the next position and add its delay. Road and open barrier move the sleigh forward; a closed barrier adds 0.
+- `result.push(...)`: write the road with the sleigh at its new position.

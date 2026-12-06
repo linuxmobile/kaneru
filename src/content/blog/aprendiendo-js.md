@@ -3,7 +3,7 @@ title: "De principiante a fullstack en Nucba: mi experiencia"
 tags: [Javascript]
 draft: false
 published: 2022-10-13
-description: "Descubre cómo pasé de principiante a programador fullstack en el bootcamp de programación Nucba con mi experiencia personal en la enseñanza de JavaScript."
+description: "Mis apuntes de JavaScript del bootcamp de Nucba, con ejemplos y consejos."
 ---
 
 Tips / Consejos / Javascript

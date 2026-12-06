@@ -1,6 +1,6 @@
 ---
 title: "Install Artix Linux easily: complete guide in English"
-description: "Learn how to install Artix Linux on your computer with this simple and clear guide in English. Includes tips to get the most out of your system."
+description: "How I install Artix Linux with dinit and UEFI, step by step."
 tags: [Linux]
 published: 2022-05-12
 ---

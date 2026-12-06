@@ -1,40 +1,22 @@
 ---
-title: "NixOS: A Developer-First Linux System"
-description: "How Nix and NixOS could change the future of Linux. All the benefits for a developer and much more."
+title: "NixOS for developers"
+description: "Declarative config, rollbacks and reproducible dev environments, explained with the config I use."
 draft: false
 tags: [Linux]
 published: 2024-01-26
 ---
 
-## Introduction to Nix and NixOS
+**Nix** is a declarative package manager. You describe the state you want in a config file, and Nix builds it. Not "run these commands and hope", not "install this and then fix the broken dependency". You write what you want, and the result is the same every time.
 
-**Nix** is a powerful declarative package manager that enables users to define their system's desired state through configuration files. The declarative approach means you specify _what_ you want rather than _how_ to achieve it. We'll explore Nix's capabilities in detail throughout this guide.
+**NixOS** is a Linux distribution built on that package manager. Declarative config, reproducible systems, and upgrades you can undo.
 
-**NixOS** is a Linux-based operating system built on the Nix package manager. It embraces three core principles: declarative configuration, system reproducibility, and reliable system management.
+## How NixOS works
 
-## NixOS Core Features
+The whole system lives in version-controlled config files. Change the file, rebuild, and the system matches it. If the change is wrong, you boot the previous generation and you're back.
 
-### Declarative System Configuration
+Flakes handle the reproducibility. If you've used `package-lock.json` in Node, `flake.lock` does the same job for your whole system: exact versions, sources, hashes, and the dependency graph. Two machines with the same lock file build the same thing.
 
-- NixOS implements a "configuration as code" approach, allowing you to define your entire system state in version-controlled configuration files. This enables tracking, managing, and restoring your system to any previous state, provided you maintain your configuration history.
-
-- **Nix Flakes**, a modern feature of the ecosystem, enhances reproducibility by introducing a deterministic dependency management system. Similar to `package-lock.json` in the Node.js ecosystem, the `flake.lock` file captures precise versions, source information, cryptographic hashes, and dependency relationships, ensuring consistent system builds across different environments.
-
-### System Customization and Component Management
-
-NixOS offers seamless system component management through its declarative configuration system:
-
-- System components can be modified, replaced, or reconfigured through straightforward configuration changes, eliminating traditional package management complexity.
-- Desktop environment switching (between KDE, GNOME, Hyprland, LeftWM, etc.) is handled cleanly and predictably, with automatic dependency management.
-
-Unlike traditional Linux distributions, where changing desktop environments often leads to dependency conflicts and leftover packages, NixOS manages these transitions cleanly. The system automatically handles:
-
-- Dependency resolution
-- Package removal
-- Configuration management
-- System integration
-
-For example, switching desktop environments requires only a simple configuration change:
+Switching desktop environments is a good example. On most distributions you install GNOME over KDE and end up with both plus the leftovers. On NixOS it's one line:
 
 ```nix title="configuration.nix" del={4} ins={5}
 # replace plasma5 with gnome
@@ -47,15 +29,9 @@ xserver = {
 }
 ```
 
-### System Rollback Capabilities
+## Rollbacks
 
-NixOS implements a robust system versioning mechanism that enables reliable system state restoration. During boot, GRUB presents a chronological list of system configurations, allowing you to:
-
-- Boot into any previous system state
-- Verify system changes safely
-- Recover from unsuccessful configurations
-
-Example GRUB menu:
+Every rebuild creates a new generation. GRUB lists them all, so you can boot an older one if an update breaks something. No live USB, no rescue mode. Just pick the previous entry.
 
 ```bash title="GRUB Menu"
 # GNU GRUB VERSION 2.02
@@ -64,49 +40,21 @@ Example GRUB menu:
 *NixOS - Configuration 127 (2023-11-28)
 ```
 
-### Dependency Resolution
+## Dependencies
 
-Traditional package managers often struggle with dependency conflicts, where package installations or removals can break existing system components. Nix eliminates these conflicts through its unique architecture:
+Package managers usually break when two packages want different versions of the same library. Nix avoids that because every package lives in its own path in the store, named after a hash of its inputs.
 
-- Each package receives a cryptographic hash-based installation path
-- Multiple versions of the same package can coexist safely
-- Dependencies are isolated and explicitly managed
-- System stability is maintained across package changes
+That means two versions of the same package can coexist. Upgrading one project doesn't touch another. Nothing is shared unless Nix says it is.
 
-### Active Community Ecosystem
+## Community
 
-The Nix ecosystem benefits from a vibrant and growing community:
+nixpkgs is the package repository, and it's maintained by contributions. People share their configs on GitHub, Discord and Telegram, so when you get stuck there's usually someone who already solved it.
 
-- **nixpkgs**: The official package repository maintains comprehensive package coverage through active community contribution
-- **Configuration Sharing**: Users frequently share and collaborate on configurations, creating a rich knowledge base
-- **Community Platforms**:
-  - GitHub repositories
-  - Discord channels
-  - Telegram groups
-  - Forum discussions
-  - Documentation contributions
+## Development environments with Nix
 
-## Development Environments with Nix
+Nix isn't only for the OS. You can define a development environment that pins every tool a project needs, and anyone with the flake gets the same one.
 
-The Nix ecosystem (Nix, NixOS, and nixpkgs) provides powerful tools for creating isolated, reproducible development environments. These environments ensure consistent development setups across teams and projects.
-
-### Key Benefits
-
-- Project-specific dependency management
-- Reproducible development environments
-- Isolated toolchains
-- Version-controlled configurations
-
-### Creating Development Environments
-
-Development environments in Nix are typically defined using Nix Flakes, which provide:
-
-- Deterministic builds
-- Lock file functionality
-- Dependency isolation
-- Shareable configurations
-
-Let's explore how to create a development environment using a Flake:
+Flakes give you deterministic builds, a lock file, isolated dependencies, and a config you can share. This is a JavaScript environment:
 
 ```nix title="flake.nix"
 {
@@ -147,22 +95,18 @@ Let's explore how to create a development environment using a Flake:
 }
 ```
 
-### Practical Example: Using Development Environments
-
-Let's demonstrate how to use a Nix development environment from a GitHub repository:
+Run it from the repo and you land in the shell:
 
 ```bash
 # Initialize a JavaScript development environment from a GitHub repository
 nix develop "github:linuxmobile/dotfiles#javascript"
 ```
 
-Upon execution, you'll enter a dedicated development shell:
-
 ```bash
 (nix:linuxmobile-env) bash-5.1$
 ```
 
-Verifying the isolated environment:
+`type node` shows where it came from:
 
 ```bash
 # Check Node.js installation path
@@ -172,33 +116,11 @@ type node
 node is /nix/store/i88kh2fd03f5fsd3a948s19gliggd2wd-nodejs-18.12.1/bin/node
 ```
 
-### Language-Specific Environments
+The same pattern works for Rust, Go, Haskell, Python and anything else nixpkgs packages. You can also run Node 18 in one project and Node 22 in another without touching either.
 
-This approach extends to multiple programming languages and tools:
+## Flutter and Godot
 
-- Create isolated environments for:
-  - Rust development
-  - Go projects
-  - Haskell applications
-  - Python workflows
-  - And more
-
-### Version Management
-
-Nix enables concurrent use of different versions:
-
-- Run Node.js 18 for legacy projects
-- Use Node.js 22 for modern applications
-- Maintain multiple versions without conflicts
-- Switch between environments seamlessly
-
-### Modern Development: Flutter and Godot Examples
-
-The Nix ecosystem continues to evolve, now supporting cutting-edge development frameworks like **Flutter** and **Godot**.
-
-#### Flutter Development Environment
-
-For mobile development with Flutter, Nix provides a complete Android development environment:
+Flakes aren't only for web stacks. Here's a Flutter environment with the Android SDK and an emulator:
 
 ```nix title="flake.nix"
 {
@@ -310,17 +232,9 @@ For mobile development with Flutter, Nix provides a complete Android development
 }
 ```
 
-This environment provides:
+That gives you the Flutter SDK, the Android SDK, a pre-configured virtual device, the emulator with GPU support, and scrcpy for screen mirroring.
 
-- **Flutter SDK** with all necessary tools
-- **Android SDK** with emulator support
-- **Hardware-accelerated emulator** with GPU support
-- **Pre-configured Android Virtual Device**
-- **Scrcpy integration** for screen mirroring and control
-
-#### Godot Game Development Environment
-
-For game development, Nix supports **Godot**, the popular open-source game engine:
+Godot is the same idea:
 
 ```nix title="flake.nix"
 {
@@ -366,21 +280,12 @@ For game development, Nix supports **Godot**, the popular open-source game engin
 }
 ```
 
-This environment includes:
+It includes Godot, Godot Mono for C#, git, make and gcc. Headless mode works too, so the same environment can run in CI.
 
-- **Godot Engine** (latest stable version)
-- **Godot Mono** for C# scripting
-- **Build tools** for native modules
-- **Git** for version control
-- **Headless mode** support for CI/CD pipelines
+The point isn't Flutter or Godot specifically. It's that a flake can describe any toolchain, and everyone who runs `nix develop` gets that exact toolchain.
 
-### Advanced Development Scenarios
+## Worth it?
 
-Nix enables sophisticated development workflows:
+Nix asks you to learn its language. In exchange you get environments that don't drift, upgrades you can undo, and new machines that take one command to set up.
 
-- **Multi-platform builds**: Target different architectures from a single environment
-- **CI/CD integration**: Reproducible builds for automated testing and deployment
-- **Team synchronization**: Share exact development environments across teams
-- **Legacy project support**: Maintain old toolchain versions alongside modern ones
-
-These modern examples demonstrate how Nix continues to evolve with the development landscape, supporting everything from mobile app development with Flutter to game creation with Godot, all while maintaining the core principles of reproducibility and isolation.
+If you only work on one project on one machine, that might not be worth it. If you've ever lost a day to a dependency that worked yesterday, it probably is.

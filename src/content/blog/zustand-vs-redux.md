@@ -1,130 +1,69 @@
 ---
-title: "The Great Debate: Zustand vs. Redux – Choosing the Right State Management for React"
-description: "Discover the key differences between Zustand and Redux to optimize your React state management."
+title: "Zustand vs Redux: which one should you use?"
+description: "Two React state managers, two very different trade-offs. Here's when I'd pick each."
 tags: [React]
 published: 2023-08-11
 ---
 
-## Introduction
+Zustand and Redux solve the same problem in opposite ways. One gives you a store and gets out of the way. The other gives you a structure and makes you follow it. Neither is wrong. It depends on the app.
 
-State management in React can make or break your application’s scalability, performance, and developer experience. Two of the most popular libraries **Zustand** and **Redux** offer distinct approaches to handling state.
+## Zustand
 
-If you're a seasoned React developer or just diving into state management, understanding their trade-offs will help you make an informed decision. Let’s break them down.
+[Zustand](https://zustand-demo.pmnd.rs/) is a small, hook-based state manager. You define a store, you use it, and that's most of the API.
 
----
+```javascript
+import create from "zustand";
 
-## Zustand: The Minimalist Powerhouse
+const useStore = create((set) => ({
+  count: 0,
+  increment: () => set((state) => ({ count: state.count + 1 })),
+}));
+```
 
-![Zustand Bear](https://github.com/pmndrs/zustand/raw/main/bear.jpg)
+No actions, no reducers, no provider wrapping your app. The bundle is around 1KB, so it costs almost nothing to add.
 
-**[Zustand](https://zustand-demo.pmnd.rs/)** is a lightweight, hook-centric state management library for React. It embraces simplicity, offering a **minimal API** that integrates seamlessly with React’s hooks. Unlike Redux, Zustand avoids boilerplate, making it a favorite for developers who prefer **lean, fast, and intuitive** state management.
+It's built on `useState` and `useReducer`, which is why it feels like React instead of something bolted onto it. If you know hooks, you already know most of Zustand. Components subscribe to the slice of state they use, so a change only re-renders the components that care about it.
 
-### Why Choose Zustand?
+The other difference is mutation. Redux wants immutable updates, which usually means spreading objects or adding Immer. Zustand lets you mutate state directly, though immutability is still the safer habit.
 
-1. **Simplicity & Minimal Boilerplate**
-   - No complex setup—just define a store and use it.
-   - No need for actions, reducers, or middleware (unless you want them).
-   - **Example:**
+That's the whole pitch: less code, less ceremony, a smaller bundle.
 
-     ```javascript
-     import create from "zustand";
+## Redux
 
-     const useStore = create((set) => ({
-       count: 0,
-       increment: () => set((state) => ({ count: state.count + 1 })),
-     }));
-     ```
+[Redux](https://redux.js.org/) is the one you'll find in large codebases, job listings and old tutorials. It keeps state in one store, updates it through actions and reducers, and enforces a one-way data flow.
 
-   - **Result:** Cleaner, more maintainable code.
+The structure is the point. Every change goes through an action, so you can log it, replay it, and see exactly what happened. Redux DevTools gives you action replay, state diffing and time-travel debugging. When a bug depends on five things happening in order, that's worth the boilerplate.
 
-2. **Tiny Bundle Size (~1KB)**
-   - Ideal for performance-critical applications.
-   - No unnecessary dependencies—just pure state management.
+Redux Toolkit (RTK) cut most of the boilerplate people complained about. Middleware handles async logic: Thunk for the simple cases, Saga or Observable when you need more control.
 
-3. **Hooks-First Approach**
-   - Built on React’s `useState` and `useReducer` under the hood.
-   - Feels **native** to React developers.
+```javascript
+const store = createStore(rootReducer, applyMiddleware(thunk, logger));
+```
 
-4. **No Immutable State Requirements**
-   - Unlike Redux, you can **mutate state directly** (though immutability is still recommended).
-   - No need for `immer` or deep cloning.
+It also scales. Normalised state keeps nested data from turning into a mess, and the action/reducer pattern stays readable when the app has dozens of features instead of three.
 
-5. **Performance Optimized**
-   - Uses **selective re-renders** only components subscribed to changed state update.
-   - Faster than Redux in many benchmarks.
+The cost is size and ceremony. Redux with RTK is around 2KB, still small, but you write more code before anything works. For a small app that's a bad trade.
 
-6. **Easy Learning Curve**
-   - If you know React hooks, you already know 80% of Zustand.
+## The comparison
 
----
+| Feature | Zustand | Redux |
+| --- | --- | --- |
+| Boilerplate | Minimal | More, but RTK helps |
+| Learning curve | Easy if you know hooks | Steeper: actions, reducers, middleware |
+| Bundle size | ~1KB | ~2KB with RTK |
+| Performance | Selective re-renders | Slightly slower, but optimised |
+| Debugging | Basic, custom middleware needed | Time-travel debugging |
+| Best for | Small to medium apps, prototyping | Large apps with complex state |
 
-## Redux: The Battle-Tested Giant
+## What I'd pick
 
-![Redux Logo](https://redux.js.org/img/redux-logo-landscape.png)
+If you're starting a small or medium project, use Zustand. You'll have a working store in ten lines and you won't spend the afternoon wiring providers.
 
-**[Redux](https://redux.js.org/)** is the **industry-standard** state management library, powering large-scale applications with its **predictable, centralized state container**. It enforces strict unidirectional data flow, making debugging and scaling easier—but at the cost of **boilerplate and complexity**.
+If the app is large, or the state logic is complex enough that you need to replay actions to debug it, use Redux. The structure pays for itself once more than one person is changing the same state.
 
-### Why Choose Redux?
+The mistake is picking Redux for a to-do app because it's "the standard", or picking Zustand for a dashboard with twenty interdependent features because it's less code. Match the tool to the size of the problem.
 
-1. **Predictable State Management**
-   - **Single source of truth** with immutable state updates.
-   - **Time-travel debugging** (via Redux DevTools) lets you replay actions.
+## Further reading
 
-2. **Middleware & Extensibility**
-   - Supports **Redux Thunk, Redux Saga, and Redux Observable** for async logic.
-   - **Example:**
-     ```javascript
-     const store = createStore(rootReducer, applyMiddleware(thunk, logger));
-     ```
-
-3. **Strong Ecosystem & Community**
-   - **RTK (Redux Toolkit)** reduces boilerplate significantly.
-   - **Millions of apps** use Redux—proven in production.
-
-4. **Scalability for Large Apps**
-   - Works well in **enterprise-grade applications** with complex state logic.
-   - **Normalized state** (via libraries like `normalizr`) prevents nested data issues.
-
-5. **DevTools & Debugging**
-   - **Redux DevTools** provide **action replay, state diffing, and time-travel debugging**—a lifesaver for debugging.
-
----
-
-## Zustand vs. Redux: When to Use Which?
-
-| Feature            | **Zustand**                            | **Redux**                         |
-| ------------------ | -------------------------------------- | --------------------------------- |
-| **Boilerplate**    | Minimal                                | More (but RTK helps)              |
-| **Learning Curve** | Easy (hooks-based)                     | Steeper (actions, reducers, etc.) |
-| **Bundle Size**    | ~1KB                                   | ~2KB (with RTK)                   |
-| **Performance**    | Faster (selective re-renders)          | Slightly slower (but optimized)   |
-| **Debugging**      | Basic (custom middleware needed)       | **Time-travel debugging**         |
-| **Best For**       | Small to medium apps, fast prototyping | Large-scale, complex state logic  |
-
-### Choose Zustand If:
-
-✅ You want **minimal setup** and **fast development**.
-✅ Your app is **small to medium-sized**.
-✅ You prefer **React hooks** over Redux’s boilerplate.
-
-### Choose Redux If:
-
-✅ You need **time-travel debugging** and **strong DevTools**.
-✅ Your app has **complex state logic** (e.g., dashboards, real-time apps).
-✅ You want **middleware support** (logging, async actions).
-
----
-
-## Final Verdict
-
-- **Zustand** is the **modern, lightweight choice** for developers who want **speed, simplicity, and React-native state management**.
-- **Redux** remains the **gold standard** for **large-scale, maintainable applications** with **advanced debugging needs**.
-
-**Which one will you choose?** 🚀
-
----
-
-**Further Reading:**
-
-- [Zustand Docs](https://zustand-demo.pmnd.rs/)
-- [Redux Toolkit (RTK)](https://redux-toolkit.js.org/)
+- [Zustand docs](https://zustand-demo.pmnd.rs/)
+- [Redux Toolkit](https://redux-toolkit.js.org/)

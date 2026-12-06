@@ -1,6 +1,6 @@
 ---
 title: "Archlinux Installation Guide: Step by Step"
-description: "Learn how to install Archlinux with this simple and clear guide. Don't miss the opportunity to try this powerful and customizable operating system!"
+description: "How I install Arch Linux from the ISO to a working system."
 tags: [Linux]
 published: 2022-05-06
 ---

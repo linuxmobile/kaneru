@@ -1,18 +1,20 @@
 ---
-title: "Code, Robots & Remote Life: My Journey as a Mobile Developer in Robotics"
-description: "A behind-the-scenes look at developing mobile interfaces for robots while working remotely, from daily routines to technical challenges."
+title: "Working as a mobile developer in robotics, remotely"
+description: "What it's like to build React Native interfaces for robots you never see in person."
 draft: false
 tags: [Mobile Development]
 published: 2025-03-20
 ---
 
-## Introduction
+Four years ago I was building landing pages in a small apartment. Now I write React Native code that moves robots. I work remotely from Argentina for a company in Germany, and most of the machines I control have never been in the same room as me.
 
-When I first started tinkering with React components in my cramped apartment, I never imagined I'd one day be writing code that makes **robots** move. Yet here I am, four years later, working remotely as a **mobile developer** in the robotics sector a career pivot that's been as challenging as it is rewarding.
+That sounds cooler than it is. A lot of the job is time zones and network drops.
 
-### From Frontend to Robotics: An Unexpected Journey
+## From frontend to robots
 
-My journey began like many developers building websites and struggling with CSS. Then came an opportunity that changed everything:
+I started like everyone else: websites, CSS, a button that doesn't line up. Then a company gave me a chance to work on mobile interfaces for robotics hardware.
+
+The code changed less than I expected:
 
 ```jsx title="before-after-comparison.jsx"
 // What I used to write (simplified)
@@ -56,34 +58,31 @@ const RobotController = () => {
 };
 ```
 
-The transition from manipulating DOM elements to sending commands that control physical machines was mind-blowing. Suddenly, a UI bug wasn't just an aesthetic issue it could mean a **physical response** happening incorrectly in the real world.
+The difference is what a bug does. A broken layout is ugly. A broken command makes a machine do the wrong thing.
 
-### Remote Work in a Physical-First Industry
+## Working remotely on physical hardware
 
-Working remotely in robotics creates a fascinating paradox. I'm developing interfaces for machines I rarely see in person, relying on:
+I develop interfaces for machines I rarely see. I test against a simulator, watch video feeds from the engineers on site, and read telemetry. That's the job.
 
-- **Virtual simulators** that mimic robot behavior
-- **Video feeds** from on-site engineers
-- **Detailed telemetry data** streaming in real-time
+The hard part isn't technical. It's communication. When your code touches hardware, "the button doesn't work" isn't enough. You have to say whether the command never left the app, whether the WebSocket reconnected, or whether the robot received it and ignored it.
 
-The most surprising challenge wasn't technical was **communication**. When your code connects to physical hardware, explaining a bug fix to teammates requires extra precision:
+My standup sounds different from a normal frontend standup. "I fixed the latency on the camera feed" and "I need to check battery monitoring on older Android devices" are normal sentences now.
 
-> "No, the robot isn't recognizing the stop command because we're handling the WebSocket reconnection incorrectly in the React Native bridge, not because the control panel design is confusing."
+I can't share specifics because of confidentiality agreements. I've never met our robots in person. The tools we built for remote collaboration are the only reason the distance works.
 
-My daily standup often includes phrases you'd never hear in typical frontend roles: "I fixed the latency issue when streaming the robot's camera feed" or "I need to optimize battery consumption monitoring on older Android devices."
+## The schedule
 
-Despite never meeting our robots in person (thanks to our confidentiality agreements, I can't share specifics), the **remote collaboration tools** we've built have made distance almost irrelevant.
+My day starts at 1:30 AM and ends at 11:30 AM Argentina time, so I overlap with Germany.
 
-## My Daily Routine as a Remote Developer
+From 1:30 to 3:30 I catch the end of their workday. Standups and decisions happen there. From 3:30 to 7:00 I have quiet time for actual work. From 7:00 to 11:30 I test, write docs, and answer async messages.
 
-My daily routine as a robotics mobile developer is shaped by both geography and technology constraints. Working from **Argentina** for a company based in **Germany** means my schedule looks nothing like what I expected when I joined this field.
+It's brutal. It's also the reason I learned anything. I'm awake when the senior engineers are making decisions, so I hear the reasoning instead of reading a summary the next day.
 
-### Setting Up a Command Center
+## The setup
 
-My workspace is modest but effective:
+A laptop, an external monitor, and a pile of Android test devices. The simulator goes on the second screen.
 
-- A laptop connected to an external monitor: code on one screen, **robot simulator** on the other
-- A collection of Android test devices (sadly, no iOS hardware on that challenge later)
+The iOS problem is real: no devices. I test Android directly and for iOS I use a remote simulator and a shared testing slot with the team.
 
 ```jsx title="platform-testing.jsx"
 // How I handle the iOS testing challenge without devices
@@ -103,64 +102,11 @@ const PlatformSpecificTesting = () => {
 };
 ```
 
-The biggest workspace challenge wasn't equipment was **network reliability**. When your commit might literally make a robot move (or stop moving!), you need rock-solid internet.
+The bigger problem is the network. If my commit can make a robot move, my internet can't drop. A backup connection isn't optional, and deploying anything critical from a café isn't an option either.
 
-### Time-Zone Tetris
+## The stack
 
-My day starts at an eye-watering **1:30 AM** and runs until **11:30 AM** Argentina time to align with German business hours:
-
-- **1:30-3:30 AM**: Overlap with the end of the German workday daily standup and critical discussions happen here
-- **3:30-7:00 AM**: Deep focus time when bug fixes and feature work happens
-- **7:00-11:30 AM**: Testing, documentation, and async communication
-
-The schedule is brutal, but it comes with a silver lining. Being the early bird means I catch the beginning of Germany's workday while most of my Argentine colleagues are still sleeping. This gives me the opportunity to **learn directly** from senior engineers when critical decisions are being made.
-
-This unusual schedule has been valuable for my growth, especially since robotics was completely new territory for me two years ago. Starting my day when both my brain and the German team are at peak performance has helped me absorb knowledge from the senior robotics engineers.
-
-### Tools of the Remote Robotics Trade
-
-Without prior robotics experience, I've become heavily dependent on:
-
-- **Virtual simulators** that let me test how my UI changes might affect robot behavior
-- **Extensive logging** that tracks every interaction between the mobile app and robot systems
-- **Remote access to test environments** where I can safely experiment
-
-The most valuable investment was learning to use debugging tools effectively:
-
-```jsx title="command-tracker-middleware.jsx"
-// Custom debugging middleware for React Native
-const robotCommandTracker = (store) => (next) => (action) => {
-  // Only track robot commands
-  if (action.type.startsWith("robot/command")) {
-    console.log(`🤖 Command issued: ${action.type}`, {
-      parameters: action.payload,
-      timestamp: new Date().toISOString(),
-      appState: store.getState().robotStatus,
-    });
-
-    // Send to our remote monitoring system
-    if (action.payload.priority === "critical") {
-      alertDevOpsTeam({
-        commandType: action.type,
-        issuer: "mobile-app",
-        timestamp: Date.now(),
-      });
-    }
-  }
-
-  return next(action);
-};
-```
-
-Despite having never touched a robot before this job, these tools have helped me bridge the knowledge gap. The most surprising revelation? Many of the **reactive programming principles** I learned in frontend work apply beautifully to robotics interfaces they're just controlling servos instead of slideshows.
-
-## The Technology Stack: React Native
-
-Our mobile robotics interfaces are built with **React Native**, with native modules written in **Kotlin** by our senior developers. As a React Native developer, I focus on creating the user interfaces that communicate with these native modules.
-
-### React Native for Robotics Control
-
-React Native gives us the **cross-platform advantages** we desperately need, while the native modules provide the **performance** required for hardware communication:
+React Native for the interface, Kotlin native modules written by the senior developers for the hardware side. I work on the part the operator sees and touches.
 
 ```jsx title="robot-controller.jsx"
 // React Native component for a robotics control interface
@@ -203,62 +149,19 @@ const RobotController = () => {
 };
 ```
 
-### Challenges I've Faced
+Three things were hard to learn.
 
-Building these interfaces hasn't been without struggles:
+Latency. A 100ms delay doesn't matter in a social app. Here it does.
 
-1. **Latency concerns**: When controlling robotics hardware, even 100ms delays can matter. I've had to learn optimization techniques to minimize overhead.
+State. Tracking the robot's state, the connection's state and the app's state at once made me learn Redux properly, with help from the team.
 
-2. **Complex state management**: Tracking various hardware states required me to level up my Redux skills quickly with help from senior team members.
+Debugging across layers. When the problem crosses the JS-native boundary, logs are the only thing you have.
 
-3. **Debugging across layers**: Tracing issues that cross the JS-Native boundary is often challenging - I've learned to add extensive logging.
+## What changes when the UI controls a machine
 
-### What I've Learned
+My first robotics interface was bad. I designed it like a normal app, with animations and transitions. A senior developer stopped me: "This isn't Instagram. Every button needs a clear purpose and a predictable outcome. The operator is looking at the robot, not your animation."
 
-Coming from web frontend, the biggest eye-opener was how **mobile interfaces for hardware require different design thinking**. When an interface controls physical machines, you need:
-
-- Clear visual feedback for connection status
-- Predictable, immediate response to user input
-- Robust error states that prevent dangerous operations
-
-## Virtual Collaboration in a Technical Environment
-
-Working with people I've never met in person to build interfaces for robots I've never touched sounds like a recipe for disaster. Yet somehow, we make it work though not without significant challenges.
-
-### The Rhythm of Daily Standups in a Distributed Team
-
-Our daily standups happen at what my local friends call "vampire hours" **2:00 AM Argentina time**. Despite the odd timing, these 15-minute sessions have become my lifeline to the team.
-
-The most valuable standup ritual we've developed is our **"demo or it didn't happen"** approach. If someone claims to have fixed a UI issue or improved robot response time, they share their screen and demonstrate it live. This practice has helped me learn tremendously from seeing my colleagues' solutions.
-
-### Handling Code Reviews Without Physical Presence
-
-Code reviews have become my primary learning opportunity. When senior engineers review my code, they provide detailed feedback that has accelerated my growth.
-
-Our team has an unspoken formula for reviewing mobile-to-robot interface code:
-
-1. **Functionality**: Does it accomplish the task?
-2. **Safety**: Are there fail-safes for connection issues or unexpected inputs?
-3. **Performance**: Will it introduce latency that could affect robot operation?
-4. **Usability**: Is it intuitive for operators who may be focused on the robot, not the screen?
-
-The biggest adjustment was learning that **robot-control interfaces have higher quality standards** than typical apps. A bug in a social media app might annoy users; a bug in our app could have physical consequences. That reality has made me a much more careful developer.
-
-## Developing Apps for Robotics: A Unique Challenge
-
-When I transitioned from frontend to mobile development for robotics, I discovered that building these interfaces requires a completely different mindset. Creating mobile apps that control physical machines isn't just about pretty UI it's about **responsibility** and **precision**.
-
-### Creating Intuitive Mobile Interfaces for Complex Operations
-
-My first robotics interface was a disaster. I approached it like any other app, focusing on animations and visual polish. The senior developers quickly corrected me:
-
-"This isn't Instagram. Every button needs to have a **clear purpose** and **predictable outcome**. The operator might be focusing on the robot, not your fancy transitions."
-
-The key lesson was designing for **split attention**. Operators are watching both the physical robot and your app simultaneously, so interfaces need to be:
-
-- **Glanceable**: Status information visible at a quick look
-- **Error-resistant**: Making destructive actions difficult to trigger accidentally
-- **Feedback-rich**: Clear confirmation when commands are sent and received
+That's the whole design brief. The operator is splitting attention between the machine and the screen, so the screen has to be glanceable. Status visible in a second. Destructive actions hard to trigger by accident. Clear feedback when a command is sent and when it's received.
 
 ```jsx title="motor-control-button.jsx"
 // Example of how we handle critical actions with confirmation
@@ -299,15 +202,13 @@ const MotorControlButton = ({ action, power }) => {
 };
 ```
 
-### Testing Strategies When Working Remotely from Hardware
+Safety beats convenience. Some actions are deliberately slower to perform because a mistaken tap has physical consequences.
 
-Testing became my biggest challenge. How do you test a mobile app that controls a robot you can't see? Our team has developed a multi-stage approach:
+## Testing without the robot
 
-1. **Simulator testing**: We have a virtual robot environment that mimics basic responses
-2. **Remote observer testing**: I watch via video call while an on-site engineer uses my build
-3. **Telemetry validation**: Every command sent from the app is logged with timestamps, which we compare against robot action logs
+I can't walk over and try it. So testing happens in stages.
 
-The most important testing tool is our **command auditing system**:
+The simulator covers the basic responses. Then an on-site engineer runs my build while I watch on video. Then we compare the app's command log against the robot's action log, timestamp by timestamp.
 
 ```jsx title="command-tracker.jsx"
 // Our command tracking system
@@ -334,162 +235,7 @@ const trackCommand = (commandType, parameters) => {
 };
 ```
 
-### UX Considerations When Designing Controls for Physical Systems
-
-The biggest UX revelation was that **latency matters more than aesthetics**. A 300ms delay on a button animation is imperceptible in a social app, but when controlling robot movement, it can make operations feel disconnected and unsafe.
-
-I've learned from our senior designers that these UX principles are critical:
-
-- **Command visualization**: Every action shows its progress state clearly
-- **Fail states**: Network issues are handled gracefully with options to retry
-- **Mode awareness**: The app always clearly indicates the robot's current operational mode
-
-Perhaps the most important lesson: **safety trumps convenience**. We've intentionally made certain operations slightly more difficult to perform when they could potentially cause physical harm if triggered accidentally.
-
-## The Remote Work Experience in a Hardware-Focused Field
-
-Working remotely while developing interfaces for physical robots creates a unique set of challenges that I didn't anticipate when I took this position. After two years in this setup, I've learned it's possible but definitely not ideal.
-
-### Building Professional Relationships in a Distributed Team
-
-The most counter-intuitive discovery was how **technical challenges** actually accelerated relationship-building. When your team is debugging why a robot isn't responding to the mobile interface, the usual small talk barriers disappear:
-
-```jsx title="robot-connection.jsx"
-// This code snippet sparked a 2-hour debugging session that
-// turned strangers into colleagues
-const connectToRobot = async () => {
-  try {
-    setConnecting(true);
-    await RobotConnectionManager.connect({
-      deviceId,
-      timeout: 5000,
-      retryAttempts: 3,
-    });
-    setConnected(true);
-  } catch (error) {
-    // This seemingly simple error handling
-    // led to deep conversations about network reliability
-    setConnectionError(error.message);
-    logAnalytics("connection_failed", { reason: error.code });
-  } finally {
-    setConnecting(false);
-  }
-};
-```
-
-These debugging sessions revealed more about my colleagues' problem-solving styles than months of casual conversations might have. I've found myself developing professional relationships with people I've never met in person bound together by the shared experience of solving complex technical problems.
-
-### Maintaining Work-Life Balance with Challenging Hours
-
-The unusual hours (remember my 1:30 AM start time?) initially wreaked havoc on my personal life. I've since developed a rhythm that works:
-
-- **Hard boundaries** around my afternoon free time
-- A **dedicated workspace** that I completely leave when my shift ends
-- **Blackout curtains** and a serious sleep schedule
-
-The most effective technique has been creating clear **context shifts** between work and personal time. When I log off, I physically unplug my development devices and switch to a different computer for personal projects. This mental separation prevents the "always on" feeling that remote work can create.
-
-### Overcoming Isolation While Working on Cutting-Edge Tech
-
-The isolation of remote work hit hardest when tackling **new technical territory**. Learning robotics interfaces without in-person mentorship was initially daunting. I combat this by:
-
-- Creating a personal knowledge base documenting everything I learn
-- Scheduling regular 1:1 video calls with senior team members
-- Asking lots of questions, even if they seem basic
-
-Despite these efforts, there's no substitute for being physically present with the hardware and senior engineers. I've had to work twice as hard to understand concepts that would be immediately clear if I could simply see the robot in action or watch over a senior developer's shoulder.
-
-### The Reality of Remote Work in Hardware-Adjacent Fields
-
-Though I've adapted to remote work, I wouldn't recommend it for junior developers in robotics. The challenges include:
-
-1. **Knowledge gaps** that are difficult to fill without physical presence
-2. **Communication barriers** when describing hardware behavior
-3. **Learning delays** without immediate feedback on physical interactions
-
-```jsx title="error-handling.jsx"
-// My error handling evolved to compensate for remote work limitations
-const handleError = (error, context) => {
-  // Classify error type
-  const errorType = categorizeError(error);
-
-  // Log detailed information for remote debugging
-  logger.error(`${context} failed: ${error.message}`, {
-    errorCode: error.code,
-    componentState: currentState,
-    connectionStatus: networkInfo.current,
-    lastRobotCommand: commandHistory[commandHistory.length - 1],
-    deviceInfo: Platform.constants,
-  });
-
-  // Show appropriate UI feedback
-  if (errorType === "CONNECTION") {
-    setConnectionError(true);
-    showReconnectionOptions();
-  } else if (errorType === "ROBOT_COMMAND") {
-    setCommandError(error.details);
-    vibrate(); // Physical feedback is important for robot control apps
-  } else {
-    setGeneralError(error.message);
-  }
-};
-```
-
-Working remotely on physical systems has forced me to become a more thorough developer I can't rely on physical presence to solve problems, so my code and documentation must compensate for that distance. It's a valuable skill, but it comes at the cost of slower professional growth.
-
-## Lessons Learned and Advice
-
-After two years of developing mobile interfaces for robotics while working remotely, I've gathered insights that go well beyond coding skills. This journey has transformed me as a developer in ways I never expected.
-
-### Skills Beyond Code That Matter in Remote Robotics Work
-
-The most valuable skills I've developed weren't technical but **metacognitive**:
-
-- **Extreme precision in communication**: When explaining a UI bug that affects robot movement, vague descriptions can lead to dangerous misunderstandings.
-- **Systematic debugging**: I've learned to isolate variables methodically when troubleshooting across the physical-digital divide.
-- **Adaptability to uncertainty**: Working with hardware remotely means accepting that some factors are outside your control.
-
-My biggest growth came in **documentation habits**. I now document everything obsessively not just for others, but for my future self:
-
-```jsx title="robot-activation.jsx"
-// Before joining robotics, my comments were basic
-function handlePress() {
-  // Handle the button press
-  sendCommand();
-}
-
-// Now I document with precision
-function handleRobotActivation() {
-  // Initiates robot movement sequence with safety checks
-  // CAUTION: This triggers physical movement
-  // Requires: Active connection (see connectionManager.isConnected)
-  // Returns: Promise resolving when command acknowledgment received
-  // Failure modes: Network timeout, robot safety override, low battery
-  sendRobotCommand(COMMAND_TYPES.ACTIVATE);
-}
-```
-
-### Tips for Those Interested in Remote Hardware-Adjacent Roles
-
-If you're considering a similar path, here's what I wish I'd known:
-
-1. **Try to avoid remote work for hardware projects if possible**, especially as a junior developer. The learning curve is steeper without physical proximity.
-
-2. If remote is your only option, **build a robust home setup** with backup internet solutions. When your code controls physical objects, connectivity issues become critical.
-
-3. **Develop visualization skills** to mentally map what's happening with hardware you can't see. I spent hours watching robot operation videos to understand movement patterns.
-
-4. **Learn to ask better questions**. Instead of "Is the robot working?", I ask "When you press the forward control, does the robot move smoothly without delay, or is there lag before movement starts?"
-
-### How to Succeed Without Physical Proximity to the Product
-
-The biggest challenge was developing intuition for hardware I couldn't touch. These strategies helped, though they're all imperfect substitutes for being there:
-
-- **Request video documentation** of everything normal operation, error states, user interactions.
-- **Set up virtual pairing sessions** with on-site engineers who can be your "hands."
-- **Create detailed mental models** of the system architecture to compensate for lack of physical presence.
-
-The most effective approach was implementing **comprehensive telemetry** in our app:
+Telemetry is how I know what the app is doing when I can't see it. When battery drops below 20% or an error state appears, I get a warning.
 
 ```jsx title="robot-telemetry-hook.jsx"
 // Telemetry hook that helps bridge the physical distance
@@ -513,12 +259,18 @@ const useRobotTelemetry = (robotId) => {
 };
 ```
 
-This constant stream of data became my lifeline to understanding the physical world my code was affecting, but it's still a pale substitute for being able to observe the hardware directly.
+## The remote part
 
-### Final Thoughts on Remote Development for Physical Systems
+I've never met my team in person. We've debugged a robot connection together for two hours, and that did more for the relationship than months of small talk would have.
 
-Despite making it work, I believe **on-site work is preferable for hardware-adjacent development**, especially for junior developers. The knowledge transfer is more efficient, the feedback loop is tighter, and the learning curve is less steep.
+The schedule is the part I'd warn people about. Starting at 1:30 AM wrecked my sleep until I set rules: blackout curtains, a fixed sleep schedule, and a separate computer for personal projects so work ends when I log off.
 
-If you do find yourself in a remote robotics role, over-invest in communication tools, documentation, and building strong relationships with the on-site team. And most importantly, recognize that you'll need to work harder than your on-site counterparts to achieve the same level of understanding.
+Learning without a mentor in the room is slower. I keep a knowledge base of everything I learn, ask basic questions in 1:1s, and ask for video of normal operation and failure states. It works, but it's a substitute.
 
-The greatest lesson? In remote robotics work, **precision matters more than speed**. I'd rather ship a carefully tested feature a day late than rush code that moves physical objects in unpredictable ways. This mindset has made me a better developer across all my work.
+## Would I recommend it?
+
+Not for a junior. Remote work on hardware means you miss the stuff that only happens by standing next to the machine: the sounds it makes, the way it moves, the small corrections a senior developer makes without thinking. I had to work twice as hard to understand things that would have been obvious in person.
+
+If you do take a remote hardware role, over-invest in communication and documentation. Ask better questions. "Is the robot working?" gets you nothing. "When you press forward, does it move immediately or is there a delay?" gets you a bug report.
+
+And take the time. In this job, shipping a tested feature a day late is better than shipping code that moves a machine the wrong way.

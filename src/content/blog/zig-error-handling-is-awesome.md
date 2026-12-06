@@ -1,5 +1,5 @@
 ---
-title: "Zig Error Handling is Awesome"
+title: "Zig error handling is awesome"
 published: 2025-12-02
 draft: false
 description: "Why Zig error handling is safer and cleaner than exceptions."
@@ -7,9 +7,9 @@ series: "Zig Features"
 tags: ["zig"]
 ---
 
-One of the first things you'll notice coming to Zig is that there are no exceptions. Instead, Zig treats errors as values, but with some syntactic sugar that makes handling them feel incredibly natural.
+One of the first things you notice in Zig is that there are no exceptions. Errors are values, with enough syntax to keep handling them from turning into a chore.
 
-## Errors are Values
+## Errors are values
 
 In Zig, an error is just a member of an error set. You can define them like enums:
 
@@ -30,9 +30,9 @@ fn openFile(path: []const u8) !void {
 }
 ```
 
-## The `try` Keyword
+## The `try` keyword
 
-The real magic happens with `try`. It allows you to propagate errors up the stack with a single word.
+`try` propagates the error up the stack with one word.
 
 ```zig title="try_usage.zig" {3}
 fn loadConfig() !void {
@@ -43,7 +43,7 @@ fn loadConfig() !void {
 
 This is equivalent to checking the error and returning it if present, but much cleaner.
 
-## Catching Errors
+## Catching errors
 
 If you want to handle the error, you use `catch`. You can provide a default value or run a block of code.
 
@@ -58,4 +58,4 @@ openFile("data.txt") catch |err| {
 };
 ```
 
-This approach forces you to acknowledge that an error can happen, making your software more robust by default.
+You have to acknowledge that an error can happen, which is the point.
